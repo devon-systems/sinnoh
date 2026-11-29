@@ -48,7 +48,7 @@ spec:
               mountPath: /health
       containers:
         - name: bobbin
-          image: ghcr.io/alyraffauf/bobbin:latest@sha256:b6c68dd35f5c102b9b5c9477466a5320dc48551cd3336e7f1b8b9750f2a2c7df
+          image: ghcr.io/alyraffauf/bobbin:latest@sha256:46c51e943886aab3aa5c2937de5c0a8b6061ab7389faea5f9bbba9f7a53bf503
           env:
             - name: BOBBIN_BIND
               value: "0.0.0.0:8090"
