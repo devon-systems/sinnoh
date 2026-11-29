@@ -45,8 +45,18 @@ spec:
           port: 53
         - protocol: TCP
           port: 53
-    # Mirrors relay.labeler.community, resolves DIDs via plc.directory and did:web,
-    # and connects to public AT Protocol labeler streams on ports 80 and 443.
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: slingshot
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: slingshot
+      ports:
+        - protocol: TCP
+          port: 8080
+    # Mirrors relay.labeler.community and connects to public AT Protocol
+    # labeler streams on ports 80 and 443.
     - to:
         - ipBlock:
             cidr: 0.0.0.0/0

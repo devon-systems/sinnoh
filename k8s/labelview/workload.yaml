@@ -44,7 +44,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: labelview
-          image: ghcr.io/alyraffauf/labelview:latest@sha256:a7a6a0c8011ebfb15eeb9452fdb5c764dbd160e86cbd16fc907537d2390ba41b
+          image: ghcr.io/alyraffauf/labelview:latest@sha256:b76c717c7ed1a04c1acfd8f38c10f6a582c05a34f16752a57e4e930cba9c1d0a
           securityContext:
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true
@@ -56,6 +56,8 @@ spec:
               value: ":8080"
             - name: LABELVIEW_DB
               value: /data/labelview.db
+            - name: LABELVIEW_SLINGSHOT_URL
+              value: http://slingshot.slingshot.svc.cluster.local
           ports:
             - name: http
               containerPort: 8080
