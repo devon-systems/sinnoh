@@ -29,5 +29,4 @@ resources:
   - morsels.yaml
   - petal.yaml
   - slingshot.yaml
-  - bobbin.yaml
   - ingress.yaml
