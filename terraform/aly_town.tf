@@ -96,14 +96,3 @@ resource "cloudflare_dns_record" "aly_town_albedo_a" {
   tags     = []
   settings = {}
 }
-
-resource "cloudflare_dns_record" "aly_town_labelview_a" {
-  zone_id  = local.zones.aly_town
-  name     = "labelview.aly.town"
-  type     = "A"
-  content  = local.sunnyshore
-  proxied  = true
-  ttl      = 1
-  tags     = []
-  settings = {}
-}

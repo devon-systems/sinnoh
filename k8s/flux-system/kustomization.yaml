@@ -30,5 +30,4 @@ resources:
   - petal.yaml
   - slingshot.yaml
   - bobbin.yaml
-  - labelview.yaml
   - ingress.yaml

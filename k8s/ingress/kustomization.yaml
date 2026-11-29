@@ -7,7 +7,6 @@ resources:
   - aly-town.yaml
   - atbbs.yaml
   - haunt.yaml
-  - labelview.yaml
   - morgan.yaml
   - morsels.yaml
   - skytrace.yaml
