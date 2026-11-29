@@ -51,6 +51,15 @@
 
   "packageRules": [
     {
+      "description": "Track the Albedo main image digest as soon as Renovate sees it",
+      "matchManagers": ["kubernetes"],
+      "matchPackageNames": ["ghcr.io/alyraffauf/albedo-web"],
+      "allowedVersions": "/^main$/",
+      "pinDigests": true,
+      "minimumReleaseAge": "0 days",
+      "prPriority": 10
+    },
+    {
       "description": "OCI Helm charts use chart versions, not container digests",
       "matchManagers": ["flux"],
       "pinDigests": false
