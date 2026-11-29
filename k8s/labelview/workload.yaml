@@ -1,0 +1,107 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: labelview-data
+  namespace: labelview
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: local-path
+  resources:
+    requests:
+      storage: 10Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: labelview
+  namespace: labelview
+  labels:
+    app: labelview
+    app.kubernetes.io/name: labelview
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: labelview
+  template:
+    metadata:
+      labels:
+        app: labelview
+        app.kubernetes.io/name: labelview
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      terminationGracePeriodSeconds: 30
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        runAsGroup: 65532
+        fsGroup: 65532
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: labelview
+          image: ghcr.io/alyraffauf/labelview:latest@sha256:a7a6a0c8011ebfb15eeb9452fdb5c764dbd160e86cbd16fc907537d2390ba41b
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+          env:
+            - name: LABELVIEW_ADDR
+              value: ":8080"
+            - name: LABELVIEW_DB
+              value: /data/labelview.db
+          ports:
+            - name: http
+              containerPort: 8080
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              cpu: "1"
+              memory: 1Gi
+          startupProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            periodSeconds: 5
+            failureThreshold: 30
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            periodSeconds: 10
+            timeoutSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            periodSeconds: 30
+            timeoutSeconds: 5
+          volumeMounts:
+            - name: data
+              mountPath: /data
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: labelview-data
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: labelview
+  namespace: labelview
+spec:
+  type: ClusterIP
+  selector:
+    app: labelview
+  ports:
+    - name: http
+      port: 80
+      targetPort: http

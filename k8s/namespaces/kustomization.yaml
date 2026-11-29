@@ -10,6 +10,7 @@ resources:
   - cert-manager.yaml
   - cnpg-system.yaml
   - haunt.yaml
+  - labelview.yaml
   - morgan.yaml
   - morsels.yaml
   - skytrace.yaml
