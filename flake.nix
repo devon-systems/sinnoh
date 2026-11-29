@@ -10,7 +10,7 @@
       inputs.treefmt-nix.follows = "treefmt-nix";
     };
     dvnpkgs.url = "github:devon-systems/dvnpkgs";
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
     import-tree.url = "github:denful/import-tree";
     flake-parts.url = "github:hercules-ci/flake-parts";
 
