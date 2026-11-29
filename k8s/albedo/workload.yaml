@@ -38,7 +38,7 @@ spec:
             capabilities:
               drop:
                 - ALL
-          image: ghcr.io/devon-systems/albedo-web:28ec874e5da6b21b44806a7e37e30e850c894ee6@sha256:99c7bb4ba858328e18e24c935906f8bedb79b50b6e74bedd1ab87305489d8e50
+          image: ghcr.io/alyraffauf/albedo-web:28ec874e5da6b21b44806a7e37e30e850c894ee6@sha256:af33b6725562439559c1ef101a7c293a41fe5a82075488678e9e974b6943cada
           ports:
             - name: http
               containerPort: 8080
