@@ -47,6 +47,8 @@ spec:
               value: "did:plc:jwxdvd2mdtdq7la7toiy2rjc"
             - name: SKYTRACE_HIDDEN_DIDS
               value: "did:plc:ksjfbda7262bbqmuoly54lww"
+            - name: SKYTRACE_LIST_TYPES
+              value: "moderation,starter-pack"
             - name: SKYTRACE_RESPECT_NO_UNAUTHENTICATED
               value: "true"
             - name: SKYTRACE_SITE_URL
