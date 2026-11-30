@@ -211,11 +211,11 @@
         "uv2nix": "uv2nix_2"
       },
       "locked": {
-        "lastModified": 1795787291,
-        "narHash": "sha256-AQQzeGdO5/fs3gh66Q3U5P486nAsOZAqbr/NxJauJ2A=",
+        "lastModified": 1795988188,
+        "narHash": "sha256-6xT4jbMo/Gd6QFMmnW4FhtV1yzxkwnghhpOGR1wJGJI=",
         "owner": "devon-systems",
         "repo": "dvnpkgs",
-        "rev": "984937573aa51432ef9fb5f55bb609008ccb3d8c",
+        "rev": "8c6f203f15e1c376b00fcd0c40d634ba7c9010bd",
         "type": "github"
       },
       "original": {
@@ -1169,11 +1169,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1795929785,
-        "narHash": "sha256-sXTH+BR5tXdR2Ssutr8Rl5fbjaDFbIhT5nEiKTIogFU=",
+        "lastModified": 1796016523,
+        "narHash": "sha256-SGK+EdtRaTiSbg95NxdPsFD9Rsz+XtGTFeyfdBpVhMc=",
         "owner": "devon-systems",
         "repo": "wg-hoenn",
-        "rev": "57bf3d90ca451c7ce212b7ec611a176aec99ef05",
+        "rev": "912c31fc2c0b3602461782b7d6b84ea3496d416c",
         "type": "github"
       },
       "original": {
