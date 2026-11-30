@@ -37,16 +37,20 @@ spec:
             capabilities:
               drop:
                 - NET_RAW
-          image: ghcr.io/alyraffauf/skytrace:latest@sha256:29f59543321a9362e86d1e2ed0fc3bb3fb25426bae3260b64c937dd998fbd3f4
+          image: ghcr.io/alyraffauf/skytrace:latest@sha256:faa79a77560185e28e1734ec84280d3c32156c80f704b83a4637439f56a51003
           env:
-            - name: SKYTRACE_MIN_LIST_BLOCKING
+            - name: SKYTRACE_MODLIST_THRESHOLD
               value: "5"
-            - name: SKYTRACE_DONATE_REMINDER_DAYS
+            - name: SKYTRACE_DONATE_REMINDER
               value: "14"
             - name: SKYTRACE_BLOCK_TARGET_DID
               value: "did:plc:jwxdvd2mdtdq7la7toiy2rjc"
             - name: SKYTRACE_HIDDEN_DIDS
               value: "did:plc:ksjfbda7262bbqmuoly54lww"
+            - name: SKYTRACE_RESPECT_NO_UNAUTHENTICATED
+              value: "true"
+            - name: SKYTRACE_SITE_URL
+              value: "https://skytrace.aly.town"
           ports:
             - name: http
               containerPort: 80
