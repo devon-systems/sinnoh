@@ -37,7 +37,7 @@ spec:
             capabilities:
               drop:
                 - NET_RAW
-          image: ghcr.io/alyraffauf/skytrace:latest@sha256:f164e678799cd38dfea876486757467bdd1748a0d28245a403f981ff3a431280
+          image: ghcr.io/alyraffauf/skytrace:latest@sha256:505f3739f630a2758be89d284b017554bb2f182b5cd43c19be242ea52a7fb089
           env:
             - name: SKYTRACE_MODLIST_THRESHOLD
               value: "5"
