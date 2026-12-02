@@ -38,7 +38,7 @@ spec:
             capabilities:
               drop:
                 - ALL
-          image: ghcr.io/alyraffauf/petal-website:latest@sha256:662d780ac1e97774d2122fb914959601ef3c12be3aa80d8f99cfa9f5071eb788
+          image: ghcr.io/alyraffauf/petal-website:latest@sha256:7a64cb5eb1739a44f1461703c571b4c57da6fc02e52b8855a1dfab30e646ac54
           ports:
             - name: http
               containerPort: 8080
