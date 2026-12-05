@@ -27,7 +27,7 @@ spec:
             capabilities:
               drop:
                 - NET_RAW
-          image: ghcr.io/alyraffauf/slingshot:latest@sha256:7afee8e62f1d13373afdd0557e89fd50326237fba2e426efb57a5d5dd297f82d
+          image: ghcr.io/alyraffauf/slingshot:latest@sha256:992d82247514df9686f72dcb7e5ee6f88cde8775cf829eec445523c970c0ebbb
           env:
             - name: SLINGSHOT_COLLECT_METRICS
               value: "true"
