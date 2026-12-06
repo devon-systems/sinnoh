@@ -31,7 +31,7 @@ spec:
             capabilities:
               drop:
                 - ALL
-          image: ghcr.io/alyraffauf/atbbs-telnet:latest@sha256:abdc5e3ecd8a0a959b8dc52e6f2511489913938b5c26c9149128cb8a4254ff41
+          image: ghcr.io/alyraffauf/atbbs-telnet:latest@sha256:147d38350d98471066a55f8b3b5d4e8cca50e0c3df8560e1fa168b66e65af720
           ports:
             - name: telnet
               containerPort: 2323
