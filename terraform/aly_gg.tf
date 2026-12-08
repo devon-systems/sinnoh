@@ -1,16 +1,5 @@
 # aly.gg is the canonical host for the aly.codes site; see k8s/ingress/aly-codes.yaml.
 
-# Adopt the registrar's parking records and repoint them at sunnyshore.
-import {
-  to = cloudflare_dns_record.aly_gg_apex_a
-  id = "${local.zones.aly_gg}/59fc3c27bdbfa83c3549311f2e420e84"
-}
-
-import {
-  to = cloudflare_dns_record.aly_gg_www_cname
-  id = "${local.zones.aly_gg}/7da12e95aae29236350749e7f4018454"
-}
-
 resource "cloudflare_dns_record" "aly_gg_apex_a" {
   zone_id  = local.zones.aly_gg
   name     = "aly.gg"
