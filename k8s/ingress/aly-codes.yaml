@@ -6,36 +6,73 @@ metadata:
 spec:
   secretName: aly-codes-tls
   issuerRef: { kind: ClusterIssuer, name: letsencrypt }
-  dnsNames: [aly.codes, www.aly.codes]
+  dnsNames: [aly.gg, www.aly.gg, aly.codes, www.aly.codes]
+---
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: aly-codes-canonical-host
+  namespace: aly-codes
+spec:
+  redirectRegex:
+    regex: "^https?://(?:www[.]aly[.]gg|(?:www[.])?aly[.]codes)(/.*)?$"
+    replacement: "https://aly.gg${1}"
+    permanent: true
 ---
 apiVersion: networking.k8s.io/v1
 kind: Ingress
-metadata: { name: aly-codes, namespace: aly-codes }
+metadata:
+  name: aly-codes
+  namespace: aly-codes
+  annotations:
+    traefik.ingress.kubernetes.io/router.middlewares: aly-codes-aly-codes-canonical-host@kubernetescrd
 spec:
   ingressClassName: traefik
-  tls: [{ hosts: [aly.codes, www.aly.codes], secretName: aly-codes-tls }]
+  tls:
+    [
+      {
+        hosts: [aly.gg, www.aly.gg, aly.codes, www.aly.codes],
+        secretName: aly-codes-tls,
+      },
+    ]
   rules:
+    - host: aly.gg
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: aly-codes
+                port:
+                  name: http
+    - host: www.aly.gg
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: aly-codes
+                port:
+                  name: http
     - host: aly.codes
       http:
-        {
-          paths:
-            [
-              {
-                path: /,
-                pathType: Prefix,
-                backend: { service: { name: aly-codes, port: { name: http } } },
-              },
-            ],
-        }
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: aly-codes
+                port:
+                  name: http
     - host: www.aly.codes
       http:
-        {
-          paths:
-            [
-              {
-                path: /,
-                pathType: Prefix,
-                backend: { service: { name: aly-codes, port: { name: http } } },
-              },
-            ],
-        }
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: aly-codes
+                port:
+                  name: http
