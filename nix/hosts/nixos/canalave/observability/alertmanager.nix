@@ -5,7 +5,7 @@ _: {
     ...
   }: {
     sops.secrets.observability-alertmanager-smtp-password = {
-      sopsFile = self + "/secrets/observability-alertmanager.yaml";
+      sopsFile = self.lib.repoFile "secrets/observability-alertmanager.yaml";
       key = "SMTP_PASSWORD";
       mode = "0400";
       restartUnits = ["alertmanager.service"];

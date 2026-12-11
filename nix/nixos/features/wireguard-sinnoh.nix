@@ -33,7 +33,7 @@ _: {
     };
   in {
     sops.secrets.wireguard-sinnoh-private = {
-      sopsFile = self + "/secrets/wireguard-sinnoh.yaml";
+      sopsFile = self.lib.repoFile "secrets/wireguard-sinnoh.yaml";
       key = hostName;
       mode = "0400";
       restartUnits = ["wireguard-sinnoh.service"];
