@@ -90,7 +90,7 @@ _: {
 
     config = {
       sops.secrets.b2-mount-rclone = {
-        sopsFile = "${self}/secrets/b2.yaml";
+        sopsFile = self.lib.repoFile "secrets/b2.yaml";
         key = "rclone_media_config";
       };
 

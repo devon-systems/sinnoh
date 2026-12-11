@@ -6,14 +6,14 @@ _: {
   }: {
     sops.secrets = {
       observability-grafana-admin-password = {
-        sopsFile = self + "/secrets/observability-grafana.yaml";
+        sopsFile = self.lib.repoFile "secrets/observability-grafana.yaml";
         key = "ADMIN_PASSWORD";
         owner = "grafana";
         mode = "0400";
       };
 
       observability-grafana-secret-key = {
-        sopsFile = self + "/secrets/observability-grafana.yaml";
+        sopsFile = self.lib.repoFile "secrets/observability-grafana.yaml";
         key = "SECRET_KEY";
         owner = "grafana";
         mode = "0400";

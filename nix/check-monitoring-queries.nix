@@ -16,8 +16,8 @@
             groups.extend(yaml.safe_load(Path(filename).read_text())["groups"])
         Path("workload-rules.json").write_text(yaml.safe_dump({"groups": groups}))
         PY
-        cp ${../tests/workload-rules.yaml} tests.yaml
-        cp ${../tests/alert-rules.yaml} alert-tests.yaml
+        cp ${self.lib.repoFile "tests/workload-rules.yaml"} tests.yaml
+        cp ${self.lib.repoFile "tests/alert-rules.yaml"} alert-tests.yaml
         promtool check rules workload-rules.json
         promtool test rules tests.yaml alert-tests.yaml
         touch "$out"

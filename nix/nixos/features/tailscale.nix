@@ -9,7 +9,7 @@ _: {
       trustedInterfaces = [config.services.tailscale.interfaceName];
     };
 
-    sops.secrets.tailscale-auth-key.sopsFile = self + "/secrets/tailscale.yaml";
+    sops.secrets.tailscale-auth-key.sopsFile = self.lib.repoFile "secrets/tailscale.yaml";
 
     services.tailscale = {
       authKeyFile = config.sops.secrets.tailscale-auth-key.path;
