@@ -27,12 +27,6 @@ spec:
                   { service: { name: tranquil-pds, port: { number: 80 } } },
               },
               {
-                path: /oauth,
-                pathType: Prefix,
-                backend:
-                  { service: { name: tranquil-pds, port: { number: 80 } } },
-              },
-              {
                 path: /.well-known,
                 pathType: Prefix,
                 backend:
@@ -108,5 +102,38 @@ spec:
             backend:
               service:
                 name: pacifico
+                port:
+                  number: 80
+---
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: oauth-rate-limit
+  namespace: tranquil-pds
+spec:
+  rateLimit:
+    average: 300
+    period: 1m
+    burst: 300
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: tranquil-pds-oauth
+  namespace: tranquil-pds
+  annotations:
+    traefik.ingress.kubernetes.io/router.middlewares: tranquil-pds-oauth-rate-limit@kubernetescrd
+spec:
+  ingressClassName: traefik
+  tls: [{ hosts: [aly.social], secretName: tranquil-pds-tls }]
+  rules:
+    - host: aly.social
+      http:
+        paths:
+          - path: /oauth
+            pathType: Prefix
+            backend:
+              service:
+                name: tranquil-pds
                 port:
                   number: 80

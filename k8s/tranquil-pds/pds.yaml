@@ -53,6 +53,11 @@ spec:
               value: valkey
             - name: CRAWLERS
               value: https://bsky.network
+            # Work around upstream tranquil-pds RateLimitParams::to_governor_quota
+            # passing window_ms directly to governor::Quota::with_period (1 req/window
+            # replenishment instead of limit req/window). OAuth is rate-limited in Traefik.
+            - name: DISABLE_RATE_LIMITING
+              value: "true"
             - name: INVITE_CODE_REQUIRED
               value: "true"
             - name: MAIL_FROM_ADDRESS
