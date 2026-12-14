@@ -6,7 +6,11 @@ metadata:
   labels:
     app: tranquil-pds
 spec:
-  replicas: 2
+  # tranquil-pds holds repo_write_locks in memory per pod; keep a single
+  # non-overlapping replica so concurrent repo writes cannot race across pods.
+  replicas: 1
+  strategy:
+    type: Recreate
   selector:
     matchLabels:
       app: tranquil-pds
@@ -22,15 +26,6 @@ spec:
       enableServiceLinks: false
       imagePullSecrets:
         - name: tranquil-pds-atcr-pull
-      affinity:
-        podAntiAffinity:
-          requiredDuringSchedulingIgnoredDuringExecution:
-            - labelSelector:
-                matchLabels:
-                  app: tranquil-pds
-              matchLabelKeys:
-                - pod-template-hash
-              topologyKey: kubernetes.io/hostname
       containers:
         - name: tranquil-pds
           securityContext:
