@@ -10,7 +10,10 @@ spec:
   # non-overlapping replica so concurrent repo writes cannot race across pods.
   replicas: 1
   strategy:
-    type: Recreate
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 0
+      maxUnavailable: 1
   selector:
     matchLabels:
       app: tranquil-pds
