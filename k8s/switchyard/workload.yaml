@@ -37,7 +37,7 @@ spec:
             capabilities:
               drop:
                 - NET_RAW
-          image: ghcr.io/alyraffauf/switchyard-website:latest@sha256:737825f8ce1d134b5753dc72acfcba324de8f7458b91b51f544e867826649049
+          image: ghcr.io/alyraffauf/switchyard-website:latest@sha256:738e6981682903751ba4e9b89e8db8bc286b9193285734aa684e66015a0f4d41
           ports:
             - name: http
               containerPort: 80
