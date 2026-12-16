@@ -37,7 +37,7 @@ spec:
             capabilities:
               drop:
                 - NET_RAW
-          image: ghcr.io/alyraffauf/aly.codes:latest@sha256:de399e737cc0fe72f0de33f9530cd21a27465588607fdf5ae1863a9a023cfac0
+          image: ghcr.io/alyraffauf/aly.codes:latest@sha256:8c62616937161311dd638a8241136a29ece0f769b7af48b4f01d7171af992f9e
           ports:
             - name: http
               containerPort: 80
