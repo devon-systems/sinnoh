@@ -20,7 +20,7 @@ spec:
       sourceRef:
         kind: HelmRepository
         name: jetstack
-      version: v1.21.3
+      version: v1.22.0
   install:
     createNamespace: false
   interval: 30m
