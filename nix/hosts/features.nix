@@ -10,6 +10,7 @@
       openstackDisk
       sops
       alloy
+      auditLogs
       observabilityCanary
       fish
       aly
@@ -37,6 +38,7 @@
       sshd
       swap
       systemd
+      oomd
       timezone
       zram
       prometheusNode
