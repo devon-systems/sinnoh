@@ -1,5 +1,16 @@
 _: {
-  flake.nixosModules.k3sServerBackup = {config, ...}: {
+  flake.nixosModules.sunnyshore = {config, ...}: {
+    services.k3s = {
+      role = "server";
+      clusterInit = true;
+
+      extraFlags = [
+        "--node-ip=10.254.0.2"
+        "--advertise-address=10.254.0.2"
+        "--kube-controller-manager-arg=terminated-pod-gc-threshold=10"
+      ];
+    };
+
     services.restic.backups.k3s = {
       paths = [
         "/var/lib/rancher/k3s/server/db/snapshots"

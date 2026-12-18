@@ -1,5 +1,5 @@
 _: {
-  flake.nixosModules.loki = {
+  flake.nixosModules.canalave = {
     services.loki = {
       enable = true;
       configuration = {

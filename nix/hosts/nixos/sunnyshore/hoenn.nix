@@ -3,7 +3,7 @@
   lib,
   ...
 }: {
-  flake.nixosModules.wireguardHoenn = {
+  flake.nixosModules.sunnyshore = {
     config,
     self,
     ...

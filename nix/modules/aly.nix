@@ -35,14 +35,6 @@ _: {
         hashedPasswordFile = config.sops.secrets.aly-password.path;
         home = "/home/aly";
         isNormalUser = true;
-        packages = with pkgs; [
-          age
-          duf
-          dust
-          htop
-          just
-          tmux
-        ];
         shell = pkgs.fish;
         uid = 1000;
       };

@@ -1,10 +1,5 @@
 _: {
-  flake.nixosModules.prometheus = {
-    imports = [
-      ./_alert-rules.nix
-      ./_workload-rules.nix
-    ];
-
+  flake.nixosModules.canalave = {
     services.prometheus = {
       enable = true;
       port = 3020;

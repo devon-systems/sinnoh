@@ -13,6 +13,7 @@
       observabilityCanary
       fish
       aly
+      shellTools
       backups
       k3sStorageBackup
       backupMetrics

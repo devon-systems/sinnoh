@@ -1,5 +1,5 @@
 _: {
-  flake.nixosModules.telemetryBackups = {config, ...}: let
+  flake.nixosModules.canalave = {config, ...}: let
     telemetryBackup = {
       name,
       paths,
@@ -19,6 +19,10 @@ _: {
     };
   in {
     services.restic.backups = {
+      alertmanager = telemetryBackup {
+        name = "alertmanager";
+        paths = ["/var/lib/alertmanager"];
+      };
       grafana = telemetryBackup {
         name = "grafana";
         paths = ["/var/lib/grafana"];

@@ -1,18 +1,9 @@
 _: {
-  flake.nixosModules.grafana = {
+  flake.nixosModules.canalave = {
     config,
     self,
     ...
   }: {
-    imports = [
-      ./_comin-dashboards.nix
-      ./_dashboards.nix
-      ./_hoenn-dashboards.nix
-      ./_johto-dashboards.nix
-      ./_kanto-dashboards.nix
-      ./_slingshot-dashboard.nix
-    ];
-
     sops.secrets = {
       observability-grafana-admin-password = {
         sopsFile = self.lib.repoFile "secrets/observability-grafana.yaml";

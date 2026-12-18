@@ -32,18 +32,23 @@ update the `wg-hoenn` input in both Hoenn and Sinnoh.
 nix/
 ├── hosts/features.nix Shared NixOS feature lists
 ├── hosts/nixos/       Host configuration and hardware state
-└── modules/           Named NixOS features
+└── modules/           Shared NixOS features
 k8s/                  Flux and application manifests
 secrets/              SOPS-encrypted host secrets
 keys/                 Public SOPS recipients
 terraform/            OpenTofu configuration for Cloudflare DNS
 ```
 
-`flake.nix` discovers features under `nix/modules/`. Each feature exports
-`flake.nixosModules.<name>` from a single file or a directory with a
-`default.nix` and supporting files. Each host's `default.nix` sets its K3s
-role and combines the shared lists in [features.nix](nix/hosts/features.nix)
-with the features it needs. Import order affects K3s flags and firewall rules.
+`flake.nix` imports the flake-parts modules under `nix/`. Each shared feature
+exports `flake.nixosModules.<name>` from `nix/modules/<feature>.nix`. Use a
+feature directory with a `default.nix` when a feature needs supporting files.
+
+Each host's `default.nix` selects features and shared lists from
+[features.nix](nix/hosts/features.nix). Files under the host directory
+contribute to `flake.nixosModules.<hostname>`. For example, both hosts select
+the [K3s service](nix/modules/k3s.nix), while
+[Sunnyshore](nix/hosts/nixos/sunnyshore/k3s.nix) configures the server and
+[Canalave](nix/hosts/nixos/canalave/k3s.nix) configures the agent.
 
 Kubernetes secrets live in `k8s/secrets/`.
 

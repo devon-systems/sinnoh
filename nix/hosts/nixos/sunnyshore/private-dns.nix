@@ -6,7 +6,7 @@
   network = inputs.wg-hoenn.lib.network;
   hoennHosts = lib.mapAttrsToList (name: node: "    ${node.address} ${name}.${network.domain}") network.nodes;
 in {
-  flake.nixosModules.privateDns = {
+  flake.nixosModules.sunnyshore = {
     services.coredns = {
       enable = true;
       config = lib.concatStringsSep "\n" ([
