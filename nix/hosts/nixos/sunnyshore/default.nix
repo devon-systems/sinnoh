@@ -1,35 +1,29 @@
 {
+  features,
   inputs,
   self,
   ...
 }: {
-  config = {
-    flake.nixosConfigurations.sunnyshore = inputs.nixpkgs.lib.nixosSystem {
-      system = "x86_64-linux";
+  flake.nixosModules.sunnyshore = {
+    networking.hostName = "sunnyshore";
+    system.stateVersion = "26.05";
+  };
 
-      modules = [
-        inputs.determinate.nixosModules.default
-        inputs.disko.nixosModules.disko
-        inputs.sops-nix.nixosModules.sops
-        self.nixosModules.alloy
-        self.nixosModules.aly
-        self.nixosModules.backups
-        self.nixosModules.comin
-        self.nixosModules.default
+  flake.nixosConfigurations.sunnyshore = inputs.nixpkgs.lib.nixosSystem {
+    system = "x86_64-linux";
+    specialArgs = {inherit self;};
+    modules =
+      features.nixos
+      ++ [
         self.nixosModules.k3s
-        self.nixosModules.prometheusNode
         self.nixosModules.sunnyshore
-        self.nixosModules.tailscale
-        self.nixosModules.wireguardSinnoh
-      ];
+      ]
+      ++ features.networking;
+  };
 
-      specialArgs = {inherit self;};
-    };
-
-    blzrd.nodes.sunnyshore = {
-      output = self.nixosConfigurations.sunnyshore.config.system.build.toplevel;
-      type = "nixos";
-      user = "root";
-    };
+  blzrd.nodes.sunnyshore = {
+    output = self.nixosConfigurations.sunnyshore.config.system.build.toplevel;
+    type = "nixos";
+    user = "root";
   };
 }

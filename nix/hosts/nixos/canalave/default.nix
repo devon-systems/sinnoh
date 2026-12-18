@@ -1,35 +1,33 @@
 {
+  features,
   inputs,
   self,
   ...
 }: {
-  config = {
-    flake.nixosConfigurations.canalave = inputs.nixpkgs.lib.nixosSystem {
-      system = "x86_64-linux";
+  flake.nixosModules.canalave = {
+    networking = {
+      hostName = "canalave";
+      # Resolve locally so Canalave's own telemetry doesn't depend on Sunnyshore's DNS.
+      hosts."10.254.0.3" = ["canalave.sinnoh"];
+    };
+    system.stateVersion = "26.05";
+  };
 
-      modules = [
-        inputs.determinate.nixosModules.default
-        inputs.disko.nixosModules.disko
-        inputs.sops-nix.nixosModules.sops
-        self.nixosModules.alloy
-        self.nixosModules.aly
-        self.nixosModules.backups
+  flake.nixosConfigurations.canalave = inputs.nixpkgs.lib.nixosSystem {
+    system = "x86_64-linux";
+    specialArgs = {inherit self;};
+    modules =
+      features.nixos
+      ++ [
         self.nixosModules.canalave
-        self.nixosModules.comin
-        self.nixosModules.default
         self.nixosModules.k3s
-        self.nixosModules.prometheusNode
-        self.nixosModules.tailscale
-        self.nixosModules.wireguardSinnoh
-      ];
+      ]
+      ++ features.networking;
+  };
 
-      specialArgs = {inherit self;};
-    };
-
-    blzrd.nodes.canalave = {
-      output = self.nixosConfigurations.canalave.config.system.build.toplevel;
-      type = "nixos";
-      user = "root";
-    };
+  blzrd.nodes.canalave = {
+    output = self.nixosConfigurations.canalave.config.system.build.toplevel;
+    type = "nixos";
+    user = "root";
   };
 }
