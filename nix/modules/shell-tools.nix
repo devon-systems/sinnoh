@@ -1,10 +1,15 @@
 _: {
-  flake.nixosModules.shellTools = {pkgs, ...}: {
+  flake.nixosModules.shellTools = {
+    config,
+    lib,
+    pkgs,
+    ...
+  }: {
     users.users.aly.packages = with pkgs; [
       age
       duf
       dust
-      htop
+      (lib.mkIf config.programs.htop.enable config.programs.htop.package)
       just
       tmux
     ];
