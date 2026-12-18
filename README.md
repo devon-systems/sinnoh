@@ -30,17 +30,22 @@ update the `wg-hoenn` input in both Hoenn and Sinnoh.
 
 ```text
 nix/
+├── hosts/features.nix Shared NixOS feature lists
 ├── hosts/nixos/       Host configuration and hardware state
-└── nixos/             Shared modules, services, and users
+└── modules/           Named NixOS features
 k8s/                  Flux and application manifests
 secrets/              SOPS-encrypted host secrets
 keys/                 Public SOPS recipients
 terraform/            OpenTofu configuration for Cloudflare DNS
 ```
 
-`flake.nix` imports the flake-parts modules under `nix/` and exposes the
-`sunnyshore` and `canalave` NixOS configurations. Kubernetes secrets live in
-`k8s/secrets/`.
+`flake.nix` discovers features under `nix/modules/`. Each feature exports
+`flake.nixosModules.<name>` from a single file or a directory with a
+`default.nix` and supporting files. Each host's `default.nix` sets its K3s
+role and combines the shared lists in [features.nix](nix/hosts/features.nix)
+with the features it needs. Import order affects K3s flags and firewall rules.
+
+Kubernetes secrets live in `k8s/secrets/`.
 
 ## Development
 
