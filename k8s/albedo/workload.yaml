@@ -38,7 +38,7 @@ spec:
             capabilities:
               drop:
                 - ALL
-          image: ghcr.io/alyraffauf/albedo-web:main@sha256:aa5ab7b4987c7d14a5df4409c66f4db1e813556296fa5df06728ed999ffd10cf
+          image: ghcr.io/alyraffauf/albedo-web:main@sha256:a80ea7e7b6c8089355684527b7bbf436a9ab83bd78018d8fdca2e4e39b21d956
           ports:
             - name: http
               containerPort: 8080
