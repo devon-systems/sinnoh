@@ -21,6 +21,14 @@ _: {
         ../policy/flux.rego
       ];
     };
+    astGrepSource = lib.fileset.toSource {
+      root = ../.;
+      fileset = lib.fileset.unions [
+        ../flake.nix
+        ../policy/ast-grep
+        (lib.fileset.fileFilter (file: file.hasExt "nix") ./.)
+      ];
+    };
   in {
     checks.sops-recipients =
       pkgs.runCommand "sops-recipients" {
@@ -55,6 +63,16 @@ _: {
           kustomize build "$target" > rendered.yaml
           conftest test --combine --policy ${fluxSource}/policy/flux.rego rendered.yaml
         done
+        touch "$out"
+      '';
+
+    checks.ast-grep =
+      pkgs.runCommand "ast-grep" {
+        nativeBuildInputs = [pkgs.ast-grep];
+      } ''
+        cd ${astGrepSource}
+        ast-grep test --config policy/ast-grep/sgconfig.yml --skip-snapshot-tests
+        ast-grep scan --config policy/ast-grep/sgconfig.yml flake.nix nix
         touch "$out"
       '';
   };
