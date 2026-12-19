@@ -32,10 +32,14 @@ _: {
       ];
       rcloneConfigFile = config.sops.secrets.rclone-b2.path;
       timerConfig = {
+        FixedRandomDelay = true;
         OnCalendar = "daily";
         Persistent = true;
         RandomizedDelaySec = "3h";
       };
     };
+
+    # Avoid snapshotting etcd while k3s is restarting during a switch.
+    systemd.services.restic-backups-k3s.after = ["k3s.service"];
   };
 }
