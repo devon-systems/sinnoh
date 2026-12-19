@@ -1,6 +1,6 @@
 {self, ...}: {
-  flake.nixosModules.backups = {
-    key = "sinnoh.nixosModules.backups";
+  flake.nixosModules.backupCredentials = {
+    key = "sinnoh.nixosModules.backupCredentials";
     imports = [self.nixosModules.sops];
 
     sops.secrets = {

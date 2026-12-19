@@ -12,7 +12,7 @@
     system = "x86_64-linux";
     modules = with self.nixosModules; [
       inputs.determinate.nixosModules.default
-      openstackDisk
+      inputs.disko.nixosModules.disko
       sops
       alloy
       auditLogs
@@ -20,12 +20,12 @@
       fish
       aly
       shellTools
-      backups
+      backupCredentials
       k3sStorageBackup
       backupMetrics
       comin
       authorizedKeys
-      firewall
+      httpIngress
       locale
       nixpkgs
       direnv
@@ -39,7 +39,7 @@
       fwupd
       journald
       networkmanager
-      btrfsScrub
+      resolved
       sshd
       swap
       systemd

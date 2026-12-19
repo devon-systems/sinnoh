@@ -1,7 +1,7 @@
 {self, ...}: {
   flake.nixosModules.k3sStorageBackup = {config, ...}: {
     imports = [
-      self.nixosModules.backups
+      self.nixosModules.backupCredentials
       self.nixosModules.k3s
     ];
 

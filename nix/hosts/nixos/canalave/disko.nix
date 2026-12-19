@@ -1,8 +1,5 @@
-{inputs, ...}: {
-  flake.nixosModules.openstackDisk = {
-    imports = [inputs.disko.nixosModules.disko];
-    boot.loader.grub.enable = true;
-
+_: {
+  flake.nixosModules.canalave = {
     disko.devices = {
       disk.main = {
         device = "/dev/sda";

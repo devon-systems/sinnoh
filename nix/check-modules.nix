@@ -17,7 +17,7 @@
       secretsDir = ../secrets;
       keysDir = ../keys;
       stubHostName = "sunnyshore";
-      metricsDir = "/var/lib/sinnoh-backup-metrics";
+      metricsDir = "/var/lib/sinnoh-metrics";
       metricsScraper = "prometheus-node";
       clusterDnsSuffix = ".sinnoh:";
       clusterWgInterface = "sinnoh";

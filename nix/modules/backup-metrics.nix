@@ -9,18 +9,12 @@
     pkgs,
     ...
   }: let
-    directory = "/var/lib/sinnoh-backup-metrics";
+    directory = "/var/lib/sinnoh-metrics";
     jobs = builtins.attrNames config.services.restic.backups;
     reporter = inputs.dvnpkgs.packages.${pkgs.stdenv.hostPlatform.system}.backup-metrics;
     command = "${lib.getExe reporter} --directory ${directory}";
   in {
     imports = [self.nixosModules.prometheusNode];
-
-    services.prometheus.exporters.node = {
-      enabledCollectors = ["textfile"];
-      extraFlags = ["--collector.textfile.directory=${directory}"];
-    };
-    systemd.tmpfiles.rules = ["d ${directory} 0755 root root -"];
 
     systemd.services = lib.mkMerge [
       (lib.mapAttrs' (job: _:

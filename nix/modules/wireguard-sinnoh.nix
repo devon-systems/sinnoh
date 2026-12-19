@@ -32,7 +32,10 @@
     };
   in {
     key = "sinnoh.nixosModules.wireguardSinnoh";
-    imports = [self.nixosModules.sops];
+    imports = [
+      self.nixosModules.resolved
+      self.nixosModules.sops
+    ];
 
     sops.secrets.wireguard-sinnoh-private = {
       sopsFile = self.lib.repoFile "secrets/wireguard-sinnoh.yaml";
@@ -61,7 +64,6 @@
       };
     };
 
-    services.resolved.enable = true;
     systemd.services.wireguard-sinnoh.after = ["systemd-resolved.service"];
   };
 }
