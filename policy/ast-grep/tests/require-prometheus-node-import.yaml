@@ -10,6 +10,13 @@ valid:
         };
       };
     }
+invalid:
+  - |
+    _: {
+      flake.nixosModules.backupMetrics = {
+        services.prometheus.exporters.node.enabledCollectors = ["textfile"];
+      };
+    }
   - |
     _: {
       flake.nixosModules.customNodeExporter = {
@@ -17,13 +24,6 @@ valid:
           enable = true;
           enabledCollectors = ["textfile"];
         };
-      };
-    }
-invalid:
-  - |
-    _: {
-      flake.nixosModules.backupMetrics = {
-        services.prometheus.exporters.node.enabledCollectors = ["textfile"];
       };
     }
   - |

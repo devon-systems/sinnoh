@@ -1,7 +1,7 @@
 id: require-prometheus-node-import
 language: nix
 severity: error
-message: Modules configuring services.prometheus.exporters.node must enable it or import self.nixosModules.prometheusNode.
+message: Modules configuring services.prometheus.exporters.node must import self.nixosModules.prometheusNode.
 files:
   - nix/modules/**/*.nix
 ignores:
@@ -12,27 +12,15 @@ rule:
       all:
         - has:
             field: attrpath
-            regex: (^|\.)services\.prometheus\.exporters\.node\.(enabledCollectors|extraFlags)$
+            regex: (^|\.)services\.prometheus\.exporters\.node\.(enable|enabledCollectors|extraFlags)$
         - inside:
             kind: source_code
             stopBy: end
             not:
-              any:
-                - has:
-                    kind: select_expression
-                    regex: ^self\.nixosModules\.prometheusNode$
-                    stopBy: end
-                - has:
-                    kind: binding
-                    stopBy: end
-                    all:
-                      - has:
-                          field: attrpath
-                          regex: (^|\.)services\.prometheus\.exporters\.node\.enable$
-                      - has:
-                          field: expression
-                          kind: variable_expression
-                          regex: ^true$
+              has:
+                kind: select_expression
+                regex: ^self\.nixosModules\.prometheusNode$
+                stopBy: end
     - kind: binding
       all:
         - has:
@@ -44,20 +32,7 @@ rule:
             kind: binding
             has:
               field: attrpath
-              regex: ^(enabledCollectors|extraFlags)$
-        - not:
-            has:
-              field: expression
-              stopBy: end
-              kind: binding
-              all:
-                - has:
-                    field: attrpath
-                    regex: ^enable$
-                - has:
-                    field: expression
-                    kind: variable_expression
-                    regex: ^true$
+              regex: ^(enable|enabledCollectors|extraFlags)$
         - inside:
             kind: source_code
             stopBy: end

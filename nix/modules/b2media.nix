@@ -53,6 +53,7 @@
       Shows = mkB2Mount "Shows" "aly-shows" "video";
     };
   in {
+    key = "sinnoh.nixosModules.b2media";
     imports = [self.nixosModules.sops];
 
     options.myNixOs.profile.b2media = {
