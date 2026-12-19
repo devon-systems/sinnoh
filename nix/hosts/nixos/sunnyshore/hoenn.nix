@@ -1,13 +1,10 @@
 {
   inputs,
   lib,
+  self,
   ...
 }: {
-  flake.nixosModules.sunnyshore = {
-    config,
-    self,
-    ...
-  }: {
+  flake.nixosModules.sunnyshore = {config, ...}: {
     imports = [inputs.wg-hoenn.nixosModules.hub];
     sops.secrets.wireguard-hoenn-private = {
       sopsFile = self.lib.repoFile "secrets/wireguard-hoenn.yaml";

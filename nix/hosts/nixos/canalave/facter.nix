@@ -1,5 +1,3 @@
 _: {
-  flake.nixosModules.canalave = {self, ...}: {
-    hardware.facter.reportPath = self + "/nix/hosts/nixos/canalave/facter.json";
-  };
+  flake.nixosModules.canalave.hardware.facter.reportPath = ./facter.json;
 }

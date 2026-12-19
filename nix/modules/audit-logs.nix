@@ -1,5 +1,10 @@
-_: {
+{self, ...}: {
   flake.nixosModules.auditLogs = {
+    imports = [
+      self.nixosModules.alloy
+      self.nixosModules.audit
+    ];
+
     systemd.services.alloy.serviceConfig.SupplementaryGroups = ["audit"];
     environment.etc."alloy/linux-audit.alloy".text = ''
       local.file_match "linux_audit" {

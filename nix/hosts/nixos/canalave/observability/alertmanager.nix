@@ -1,9 +1,5 @@
-_: {
-  flake.nixosModules.canalave = {
-    config,
-    self,
-    ...
-  }: {
+{self, ...}: {
+  flake.nixosModules.canalave = {config, ...}: {
     sops.secrets.observability-alertmanager-smtp-password = {
       sopsFile = self.lib.repoFile "secrets/observability-alertmanager.yaml";
       key = "SMTP_PASSWORD";

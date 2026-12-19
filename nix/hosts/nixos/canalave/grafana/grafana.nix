@@ -1,9 +1,5 @@
-_: {
-  flake.nixosModules.canalave = {
-    config,
-    self,
-    ...
-  }: {
+{self, ...}: {
+  flake.nixosModules.canalave = {config, ...}: {
     sops.secrets = {
       observability-grafana-admin-password = {
         sopsFile = self.lib.repoFile "secrets/observability-grafana.yaml";

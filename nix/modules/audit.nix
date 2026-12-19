@@ -1,5 +1,6 @@
 _: {
   flake.nixosModules.audit = {lib, ...}: {
+    key = "sinnoh.nixosModules.audit";
     users.groups.audit = {};
     security.audit = {
       enable = true;
@@ -27,6 +28,7 @@ _: {
     };
     systemd.services.auditd.serviceConfig = {
       Group = "audit";
+      # NixOS defaults auditd logs to 0700; allow the audit group to read them.
       LogsDirectoryMode = lib.mkForce "0750";
     };
   };

@@ -6,6 +6,8 @@ _: {
   }: let
     lokiUrl = "http://canalave.sinnoh:3030/loki/api/v1/push";
   in {
+    key = "sinnoh.nixosModules.alloy";
+
     services.alloy = {
       enable = true;
       extraFlags = ["--storage.path=/var/lib/alloy/data-alloy" "--disable-reporting"];
@@ -126,7 +128,7 @@ _: {
           }
         }
       ''
-      + lib.optionalString config.services.comin.enable ''
+      + lib.optionalString (config.services.comin.enable or false) ''
         prometheus.scrape "comin" {
           targets = [{
             __address__ = "127.0.0.1:${toString config.services.comin.exporter.port}",
