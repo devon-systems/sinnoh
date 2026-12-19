@@ -1,6 +1,6 @@
 # Work in Sinnoh
 
-Sinnoh runs production infrastructure. NixOS hosts Sunnyshore and Canalave live in `nix/hosts/nixos/`. Flux workloads live in `k8s/`, and Cloudflare DNS lives in `terraform/`. Keep host secrets in `secrets/`, Kubernetes secrets in `k8s/secrets/`, and public SOPS recipients in `keys/`.
+Sinnoh runs production infrastructure. NixOS hosts Sunnyshore and Canalave live in `nix/hosts/nixos/`. Flux workloads live in `k8s/`, and Cloudflare DNS lives in `terraform/`. Keep host secrets in `secrets/`, Kubernetes secrets in `k8s/secrets/`, and public SOPS recipients in `keys/`. Follow [STYLE.md](STYLE.md) for architecture, Nix module design, and repository style.
 
 ## Validate changes
 

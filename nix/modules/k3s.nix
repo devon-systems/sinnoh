@@ -1,9 +1,10 @@
-_: {
-  flake.nixosModules.k3s = {
-    config,
-    self,
-    ...
-  }: {
+{self, ...}: {
+  flake.nixosModules.k3s = {config, ...}: {
+    imports = [
+      self.nixosModules.sops
+      self.nixosModules.wireguardSinnoh
+    ];
+
     sops.secrets.k3s-token = {
       sopsFile = self.lib.repoFile "secrets/k3s.yaml";
       key = "TOKEN";

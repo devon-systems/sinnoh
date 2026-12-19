@@ -1,0 +1,68 @@
+id: require-prometheus-node-import
+language: nix
+severity: error
+message: Modules configuring services.prometheus.exporters.node must enable it or import self.nixosModules.prometheusNode.
+files:
+  - nix/modules/**/*.nix
+ignores:
+  - nix/modules/prometheus-node.nix
+rule:
+  any:
+    - kind: binding
+      all:
+        - has:
+            field: attrpath
+            regex: (^|\.)services\.prometheus\.exporters\.node\.(enabledCollectors|extraFlags)$
+        - inside:
+            kind: source_code
+            stopBy: end
+            not:
+              any:
+                - has:
+                    kind: select_expression
+                    regex: ^self\.nixosModules\.prometheusNode$
+                    stopBy: end
+                - has:
+                    kind: binding
+                    stopBy: end
+                    all:
+                      - has:
+                          field: attrpath
+                          regex: (^|\.)services\.prometheus\.exporters\.node\.enable$
+                      - has:
+                          field: expression
+                          kind: variable_expression
+                          regex: ^true$
+    - kind: binding
+      all:
+        - has:
+            field: attrpath
+            regex: (^|\.)services\.prometheus\.exporters\.node$
+        - has:
+            field: expression
+            stopBy: end
+            kind: binding
+            has:
+              field: attrpath
+              regex: ^(enabledCollectors|extraFlags)$
+        - not:
+            has:
+              field: expression
+              stopBy: end
+              kind: binding
+              all:
+                - has:
+                    field: attrpath
+                    regex: ^enable$
+                - has:
+                    field: expression
+                    kind: variable_expression
+                    regex: ^true$
+        - inside:
+            kind: source_code
+            stopBy: end
+            not:
+              has:
+                kind: select_expression
+                regex: ^self\.nixosModules\.prometheusNode$
+                stopBy: end

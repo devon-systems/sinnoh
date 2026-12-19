@@ -1,4 +1,8 @@
-{inputs, ...}: {
+{
+  inputs,
+  self,
+  ...
+}: {
   flake.nixosModules.backupMetrics = {
     config,
     lib,
@@ -10,6 +14,8 @@
     reporter = inputs.dvnpkgs.packages.${pkgs.stdenv.hostPlatform.system}.backup-metrics;
     command = "${lib.getExe reporter} --directory ${directory}";
   in {
+    imports = [self.nixosModules.prometheusNode];
+
     services.prometheus.exporters.node = {
       enabledCollectors = ["textfile"];
       extraFlags = ["--collector.textfile.directory=${directory}"];

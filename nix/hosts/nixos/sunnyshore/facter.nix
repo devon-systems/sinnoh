@@ -1,5 +1,3 @@
 _: {
-  flake.nixosModules.sunnyshore = {self, ...}: {
-    hardware.facter.reportPath = self + "/nix/hosts/nixos/sunnyshore/facter.json";
-  };
+  flake.nixosModules.sunnyshore.hardware.facter.reportPath = ./facter.json;
 }

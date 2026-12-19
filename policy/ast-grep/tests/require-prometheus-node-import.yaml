@@ -1,0 +1,36 @@
+id: require-prometheus-node-import
+valid:
+  - |
+    {self, ...}: {
+      flake.nixosModules.backupMetrics = {
+        imports = [self.nixosModules.prometheusNode];
+        services.prometheus.exporters.node = {
+          enabledCollectors = ["textfile"];
+          extraFlags = ["--collector.textfile.directory=/var/lib/metrics"];
+        };
+      };
+    }
+  - |
+    _: {
+      flake.nixosModules.customNodeExporter = {
+        services.prometheus.exporters.node = {
+          enable = true;
+          enabledCollectors = ["textfile"];
+        };
+      };
+    }
+invalid:
+  - |
+    _: {
+      flake.nixosModules.backupMetrics = {
+        services.prometheus.exporters.node.enabledCollectors = ["textfile"];
+      };
+    }
+  - |
+    _: {
+      flake.nixosModules.backupMetrics = {
+        services.prometheus.exporters.node = {
+          extraFlags = ["--collector.textfile.directory=/var/lib/metrics"];
+        };
+      };
+    }

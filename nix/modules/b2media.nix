@@ -1,9 +1,8 @@
-_: {
+{self, ...}: {
   flake.nixosModules.b2media = {
     config,
     lib,
     pkgs,
-    self,
     ...
   }: let
     cfg = config.myNixOs.profile.b2media;
@@ -54,6 +53,8 @@ _: {
       Shows = mkB2Mount "Shows" "aly-shows" "video";
     };
   in {
+    imports = [self.nixosModules.sops];
+
     options.myNixOs.profile.b2media = {
       cacheDir = lib.mkOption {
         description = "Directory for rclone VFS cache.";

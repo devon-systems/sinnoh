@@ -1,5 +1,4 @@
 {
-  features,
   inputs,
   self,
   ...
@@ -11,14 +10,48 @@
 
   flake.nixosConfigurations.sunnyshore = inputs.nixpkgs.lib.nixosSystem {
     system = "x86_64-linux";
-    specialArgs = {inherit self;};
-    modules =
-      features.nixos
-      ++ [
-        self.nixosModules.k3s
-        self.nixosModules.sunnyshore
-      ]
-      ++ features.networking;
+    modules = with self.nixosModules; [
+      inputs.determinate.nixosModules.default
+      openstackDisk
+      sops
+      alloy
+      auditLogs
+      observabilityCanary
+      fish
+      aly
+      shellTools
+      backups
+      k3sStorageBackup
+      backupMetrics
+      comin
+      authorizedKeys
+      firewall
+      locale
+      nixpkgs
+      direnv
+      htop
+      nh
+      nix
+      sudo
+      audit
+      fail2ban
+      fstrim
+      fwupd
+      journald
+      networkmanager
+      btrfsScrub
+      sshd
+      swap
+      systemd
+      oomd
+      timezone
+      zram
+      prometheusNode
+      k3s
+      sunnyshore
+      tailscale
+      wireguardSinnoh
+    ];
   };
 
   blzrd.nodes.sunnyshore = {

@@ -1,9 +1,8 @@
-_: {
+{self, ...}: {
   flake.nixosModules.wireguardSinnoh = {
     config,
     lib,
     pkgs,
-    self,
     ...
   }: let
     nodes = {
@@ -32,6 +31,9 @@ _: {
       inherit (node) publicKey;
     };
   in {
+    key = "sinnoh.nixosModules.wireguardSinnoh";
+    imports = [self.nixosModules.sops];
+
     sops.secrets.wireguard-sinnoh-private = {
       sopsFile = self.lib.repoFile "secrets/wireguard-sinnoh.yaml";
       key = hostName;
