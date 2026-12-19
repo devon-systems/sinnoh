@@ -1,4 +1,4 @@
-_: {
+{self, ...}: {
   flake.nixosModules.alloy = {
     config,
     lib,
@@ -7,6 +7,7 @@ _: {
     lokiUrl = "http://canalave.sinnoh:3030/loki/api/v1/push";
   in {
     key = "sinnoh.nixosModules.alloy";
+    imports = [self.nixosModules.wireguardSinnoh];
 
     services.alloy = {
       enable = true;

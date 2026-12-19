@@ -1,5 +1,6 @@
 {self, ...}: {
   flake.nixosModules.k3s = {config, ...}: {
+    key = "sinnoh.nixosModules.k3s";
     imports = [
       self.nixosModules.sops
       self.nixosModules.wireguardSinnoh

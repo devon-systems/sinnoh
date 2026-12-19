@@ -1,5 +1,7 @@
-_: {
+{self, ...}: {
   flake.nixosModules.fail2ban = {
+    imports = [self.nixosModules.sshd];
+
     services.fail2ban = {
       enable = true;
       ignoreIP = [

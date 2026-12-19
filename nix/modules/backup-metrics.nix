@@ -44,7 +44,7 @@
           description = "Initialize backup inventory and recover interrupted results";
           wantedBy = ["multi-user.target"];
           after = ["systemd-tmpfiles-setup.service"];
-          before = ["alloy.service"] ++ map (job: "restic-backups-${job}.service") jobs;
+          before = ["prometheus-node-exporter.service"] ++ map (job: "restic-backups-${job}.service") jobs;
           serviceConfig = {
             Type = "oneshot";
             ExecStart = "${command} --seed ${lib.escapeShellArgs jobs}";

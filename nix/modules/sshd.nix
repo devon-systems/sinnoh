@@ -1,5 +1,7 @@
 _: {
   flake.nixosModules.sshd = {
+    key = "sinnoh.nixosModules.sshd";
+
     services.openssh = {
       enable = true;
       openFirewall = true;

@@ -10,6 +10,8 @@
   ];
 in {
   flake.nixosModules.authorizedKeys = {
+    imports = [self.nixosModules.sshd];
+
     users.users = {
       aly.openssh.authorizedKeys.keyFiles = alyKeyFiles;
       root.openssh.authorizedKeys.keyFiles = alyKeyFiles;

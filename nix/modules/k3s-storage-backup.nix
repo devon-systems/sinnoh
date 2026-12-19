@@ -1,6 +1,9 @@
 {self, ...}: {
   flake.nixosModules.k3sStorageBackup = {config, ...}: {
-    imports = [self.nixosModules.backups];
+    imports = [
+      self.nixosModules.backups
+      self.nixosModules.k3s
+    ];
 
     services.restic.backups.k3s-local-path = {
       paths = ["/var/lib/rancher/k3s/storage"];
