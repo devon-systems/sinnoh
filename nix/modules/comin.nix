@@ -18,5 +18,8 @@
         }
       ];
     };
+
+    # Keep Comin single-threaded on 1-core, 7.8 GiB VMs.
+    systemd.services.comin.environment.NIX_CONFIG = "eval-cores = 1";
   };
 }
