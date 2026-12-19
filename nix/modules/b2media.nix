@@ -5,7 +5,7 @@
     pkgs,
     ...
   }: let
-    cfg = config.myNixOs.profile.b2media;
+    cfg = config.sinnoh.b2media;
 
     b2Options = [
       "allow_other"
@@ -56,7 +56,7 @@
     key = "sinnoh.nixosModules.b2media";
     imports = [self.nixosModules.sops];
 
-    options.myNixOs.profile.b2media = {
+    options.sinnoh.b2media = {
       cacheDir = lib.mkOption {
         description = "Directory for rclone VFS cache.";
         example = "/mnt/Data/.rclone-cache";

@@ -1,4 +1,8 @@
-{self, ...}: {
+{
+  inputs,
+  self,
+  ...
+}: {
   perSystem = {
     lib,
     pkgs,
@@ -27,6 +31,21 @@
           promtool check rules ${lib.escapeShellArgs (map toString ruleFiles)}
           touch "$out"
         '';
+
+      monitoring-queries = inputs.dvnpkgs.lib.hygiene.mkMonitoringQueryCheck {
+        inherit lib pkgs;
+        prometheusConfig = self.nixosConfigurations.canalave.config.services.prometheus;
+        testFiles = [
+          {
+            name = "slingshot-rules.yaml";
+            path = self.lib.repoFile "tests/slingshot-rules.yaml";
+          }
+          {
+            name = "alert-rules.yaml";
+            path = self.lib.repoFile "tests/alert-rules.yaml";
+          }
+        ];
+      };
 
       alloy-config =
         pkgs.runCommand "alloy-config" {
