@@ -63,10 +63,11 @@ jobs:
           python3 scripts/ci-paths.py \
             --output-key eval \
             --label 'Nix build planning' \
-            --skip-reason 'no Nix, secret, key, or workflow changes' \
+            --skip-reason 'no Nix, ingress, secret, key, or workflow changes' \
             -- \
             flake.nix \
             flake.lock \
+            k8s/ingress/ \
             nix/ \
             secrets/ \
             keys/ \
