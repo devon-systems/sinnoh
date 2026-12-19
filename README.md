@@ -42,6 +42,7 @@ terraform/            OpenTofu configuration for Cloudflare DNS
 `flake.nix` imports the flake-parts modules under `nix/`. Each shared feature
 exports `flake.nixosModules.<name>` from `nix/modules/<feature>.nix`. Use a
 feature directory with a `default.nix` when a feature needs supporting files.
+See [STYLE.md](STYLE.md) for repository architecture and style conventions.
 
 Each host's `default.nix` selects features and shared lists from
 [features.nix](nix/hosts/features.nix). Files under the host directory
