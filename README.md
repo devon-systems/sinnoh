@@ -30,7 +30,6 @@ update the `wg-hoenn` input in both Hoenn and Sinnoh.
 
 ```text
 nix/
-├── hosts/features.nix Shared NixOS feature lists
 ├── hosts/nixos/       Host configuration and hardware state
 └── modules/           Shared NixOS features
 k8s/                  Flux and application manifests
@@ -44,10 +43,9 @@ exports `flake.nixosModules.<name>` from `nix/modules/<feature>.nix`. Use a
 feature directory with a `default.nix` when a feature needs supporting files.
 See [STYLE.md](STYLE.md) for repository architecture and style conventions.
 
-Each host's `default.nix` selects features and shared lists from
-[features.nix](nix/hosts/features.nix). Files under the host directory
-contribute to `flake.nixosModules.<hostname>`. For example, both hosts select
-the [K3s service](nix/modules/k3s.nix), while
+Each host's `default.nix` selects its NixOS modules directly. Files under the
+host directory contribute to `flake.nixosModules.<hostname>`. For example, both
+hosts select the [K3s service](nix/modules/k3s.nix), while
 [Sunnyshore](nix/hosts/nixos/sunnyshore/k3s.nix) configures the server and
 [Canalave](nix/hosts/nixos/canalave/k3s.nix) configures the agent.
 
