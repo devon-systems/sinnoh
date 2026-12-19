@@ -9,6 +9,7 @@ name: check-tofu
       - .github/workflows/check-tofu.yml
       - flake.lock
       - flake.nix
+      - scripts/ci-paths.py
       - terraform/**
   workflow_dispatch: {}
 
@@ -48,33 +49,18 @@ jobs:
           PR_BASE: ${{ github.event.pull_request.base.sha }}
           PUSH_BEFORE: ${{ github.event.before }}
         run: |
-          set -euo pipefail
-          base=""
-          if [[ "$EVENT_NAME" == "pull_request" && -n "$PR_BASE" ]]; then
-            base="$PR_BASE"
-          elif [[ "$EVENT_NAME" == "push" && -n "$PUSH_BEFORE" && "$PUSH_BEFORE" != "0000000000000000000000000000000000000000" ]]; then
-            base="$PUSH_BEFORE"
-          fi
-          if [[ -z "$base" ]] || ! git fetch --no-tags --depth=1 origin "$base" 2>/dev/null; then
-            echo "run=true" >> "$GITHUB_OUTPUT"
-            echo "Running check-tofu (no comparable base commit)." >> "$GITHUB_STEP_SUMMARY"
-            exit 0
-          fi
-          changed=$(git diff --name-only "$base" HEAD -- \
+          python3 scripts/ci-paths.py \
+            --output-key run \
+            --label 'check-tofu' \
+            --skip-reason 'no OpenTofu or flake input changes' \
+            --check-push \
+            --list-changed \
+            -- \
             terraform/ \
             flake.nix \
             flake.lock \
-            .github/workflows/check-tofu.yml)
-          if [[ -n "$changed" ]]; then
-            echo "run=true" >> "$GITHUB_OUTPUT"
-            {
-              echo "Running check-tofu for changed paths:"
-              echo "$changed" | sed 's/^/- `/' | sed 's/$/`/'
-            } >> "$GITHUB_STEP_SUMMARY"
-          else
-            echo "run=false" >> "$GITHUB_OUTPUT"
-            echo "Skipped check-tofu (no OpenTofu or flake input changes)." >> "$GITHUB_STEP_SUMMARY"
-          fi
+            scripts/ci-paths.py \
+            .github/workflows/check-tofu.yml
 
   check-tofu:
     needs: changes
