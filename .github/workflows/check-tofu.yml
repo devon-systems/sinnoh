@@ -23,6 +23,11 @@ env:
   NIX_CONFIG: |
     access-tokens = github.com=${{ github.token }}
     accept-flake-config = true
+    connect-timeout = 5
+    download-buffer-size = 268435456
+    fallback = true
+    http-connections = 64
+    max-substitution-jobs = 32
 
 jobs:
   changes:
@@ -93,6 +98,14 @@ jobs:
           key: nix-inputs-v2-${{ hashFiles('flake.lock') }}
           restore-keys: |
             nix-inputs-v2-
+      - name: Cache Nix eval cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/nix/eval-cache-v*
+          key: nix-eval-v1-${{ runner.os }}-${{ hashFiles('flake.lock') }}-${{ hashFiles('flake.nix', 'nix/**') }}
+          restore-keys: |
+            nix-eval-v1-${{ runner.os }}-${{ hashFiles('flake.lock') }}-
+            nix-eval-v1-${{ runner.os }}-
       - name: Cache OpenTofu providers
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
