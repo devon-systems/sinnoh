@@ -30,6 +30,7 @@ spec:
       labels:
         app: vaultwarden
       annotations:
+        security.aly.codes/exception-drop-all: "Vaultwarden runs as root against /data files owned by a non-root UID and requires CAP_DAC_OVERRIDE."
         security.aly.codes/exception-non-root: "Upstream vaultwarden/server image runs as root and owns the /data PVC."
     spec:
       automountServiceAccountToken: false
@@ -43,7 +44,7 @@ spec:
             allowPrivilegeEscalation: false
             capabilities:
               drop:
-                - ALL
+                - NET_RAW
           image: vaultwarden/server:latest@sha256:4fe17f415f90087377d37c755e0ea3cf189dcc6794e49cdd2a9adbb4937d9e1f
           env:
             - name: DOMAIN
