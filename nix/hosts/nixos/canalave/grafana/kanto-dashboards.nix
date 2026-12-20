@@ -14,84 +14,27 @@ _: {
     loki = helpers.source "Kanto Loki";
     variable = helpers.variable prometheus;
     node = ''job="node",instance=~"$host"'';
-    backup = ''job="node",instance=~"$host",backup=~"$backup"'';
     lemonade = ''job="lemonade",instance=~"$host"'';
     openWebui = ''job="open-webui"'';
     hostVariable = variable "host" ''label_values(up{job="node"}, instance)'';
     chipName = ''* on (instance, chip) group_left(chip_name) node_hwmon_chip_names{${node}}'';
     inferenceUnits = ''name=~"lemond.service|ollama.service|comfyui.service"'';
-    dashboard = specification:
-      helpers.dashboard prometheus ({
-          description = "Kanto telemetry from Vermilion, collected every 30 seconds. Unknown means telemetry is absent, not healthy.";
-          tags = ["kanto"];
-          links = [
-            {
-              type = "dashboards";
-              tags = ["kanto"];
-              asDropdown = false;
-              includeVars = true;
-              keepTime = true;
-              title = "Kanto";
-            }
-          ];
-          variables = [hostVariable];
-        }
-        // specification);
-    dataProtection = dashboard {
-      uid = "kanto-data-protection";
-      title = "Kanto data protection";
-      description = "Restic completion results and Btrfs device error counters. Backup history starts when reporting is enabled. Unknown means no result is available.";
-      time = {
-        from = "now-7d";
-        to = "now";
-      };
-      variables = [
-        hostVariable
-        (variable "backup" ''label_values(restic_backup_job_info{instance=~"$host"}, backup)'')
-      ];
-      panels = [
-        {
-          title = "Configured backup jobs";
-          expr = ''sum by (instance) (restic_backup_job_info{${backup}})'';
-          description = "Scheduled Restic jobs registered for reporting.";
-        }
-        {
-          title = "Last completed backup succeeded";
-          expr = ''restic_backup_last_run_success{${backup}}'';
-          legend = "{{instance}} {{scope}}/{{owner}} {{backup}}";
-          unit = "bool";
-          description = "Result of the complete systemd backup job, including preparation, pruning, checks, and cleanup. Unknown until the first reported completion.";
-        }
-        {
-          title = "Time since successful backup";
-          expr = ''time() - restic_backup_last_success_timestamp_seconds{${backup}}'';
-          legend = "{{instance}} {{scope}}/{{owner}} {{backup}}";
-          unit = "s";
-          description = "A failed job preserves the previous successful completion time. Unknown means no successful completion has been observed.";
-        }
-        {
-          title = "Time since backup completion";
-          expr = ''time() - restic_backup_last_completion_timestamp_seconds{${backup}}'';
-          legend = "{{instance}} {{scope}}/{{owner}} {{backup}}";
-          unit = "s";
-        }
-        {
-          title = "Btrfs device error counters";
-          expr = ''node_btrfs_device_errors_total{${node}}'';
-          legend = "{{instance}} {{device}} {{type}}";
-          description = "Persistent read, write, flush, corruption, and generation error counters from the node exporter. Vermilion does not report scrub results.";
-        }
-        {
-          title = "Textfile collection errors";
-          expr = ''node_textfile_scrape_error{${node}}'';
-          description = "Nonzero means Alloy could not read or parse a metrics file, including the backup results.";
-        }
-      ];
-    };
-    inference = dashboard {
+    inference = helpers.dashboard prometheus {
       uid = "kanto-inference";
       title = "Kanto inference";
-      description = "Lemonade model serving, Open WebUI traffic, and the inference services on Vermilion. Ollama and ComfyUI expose no metrics, so only their service state and logs appear.";
+      description = "Lemonade model serving, Open WebUI traffic, AMD GPU usage, and the inference services on Vermilion. Ollama and ComfyUI expose no metrics, so only their service state and logs appear.";
+      tags = ["kanto"];
+      links = [
+        {
+          type = "dashboards";
+          tags = ["kanto"];
+          asDropdown = false;
+          includeVars = true;
+          keepTime = true;
+          title = "Kanto";
+        }
+      ];
+      variables = [hostVariable];
       panels = [
         {
           title = "Lemonade server up";
@@ -155,28 +98,6 @@ _: {
           unit = "gbytes";
         }
         {
-          title = "Open WebUI users";
-          targets = [
-            (target ''webui_users_active{${openWebui}}'' "active now")
-            (target ''webui_users_active_today{${openWebui}}'' "active today")
-            (target ''webui_users_total{${openWebui}}'' "registered")
-          ];
-          description = "Open WebUI pushes these over OTLP, so they are not filtered by host.";
-        }
-        {
-          title = "Open WebUI requests by status";
-          expr = ''sum by (http_status_code) (rate(http_server_requests_total{${openWebui}}[$__rate_interval]))'';
-          legend = "{{http_status_code}}";
-          unit = "reqps";
-        }
-        {
-          title = "Open WebUI request duration p95";
-          expr = ''histogram_quantile(0.95, sum by (le) (rate(http_server_duration_milliseconds_bucket{${openWebui}}[$__rate_interval])))'';
-          legend = "p95";
-          description = "Server-side HTTP duration across all routes. Streaming chat responses count until the stream ends.";
-          unit = "ms";
-        }
-        {
           title = "GPU busy";
           expr = ''node_drm_gpu_busy_percent{${node}}'';
           legend = "{{instance}} {{card}}";
@@ -201,6 +122,28 @@ _: {
           unit = "watt";
         }
         {
+          title = "Open WebUI users";
+          targets = [
+            (target ''webui_users_active{${openWebui}}'' "active now")
+            (target ''webui_users_active_today{${openWebui}}'' "active today")
+            (target ''webui_users_total{${openWebui}}'' "registered")
+          ];
+          description = "Open WebUI pushes these over OTLP, so they are not filtered by host.";
+        }
+        {
+          title = "Open WebUI requests by status";
+          expr = ''sum by (http_status_code) (rate(http_server_requests_total{${openWebui}}[$__rate_interval]))'';
+          legend = "{{http_status_code}}";
+          unit = "reqps";
+        }
+        {
+          title = "Open WebUI request duration p95";
+          expr = ''histogram_quantile(0.95, sum by (le) (rate(http_server_duration_milliseconds_bucket{${openWebui}}[$__rate_interval])))'';
+          legend = "p95";
+          description = "Server-side HTTP duration across all routes. Streaming chat responses count until the stream ends.";
+          unit = "ms";
+        }
+        {
           title = "Inference service logs";
           type = "logs";
           datasource = loki;
@@ -214,10 +157,12 @@ _: {
       {
         name = "kanto-infrastructure";
         folder = "Kanto";
-        options.path = pkgs.linkFarm "kanto-dashboards" (map (item: {
-          name = "${item.uid}.json";
-          path = pkgs.writeText "${item.uid}.json" (builtins.toJSON item);
-        }) [dataProtection inference]);
+        options.path = pkgs.linkFarm "kanto-dashboards" [
+          {
+            name = "${inference.uid}.json";
+            path = pkgs.writeText "${inference.uid}.json" (builtins.toJSON inference);
+          }
+        ];
       }
     ];
   };
