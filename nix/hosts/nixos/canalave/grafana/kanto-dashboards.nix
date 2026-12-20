@@ -20,10 +20,8 @@ _: {
     hostVariable = variable "host" ''label_values(up{job="node"}, instance)'';
     chipName = ''* on (instance, chip) group_left(chip_name) node_hwmon_chip_names{${node}}'';
     inferenceUnits = ''name=~"lemond.service|ollama.service|comfyui.service"'';
-    filesystemCapacityUsed = ''1 - node_filesystem_avail_bytes{${node},fstype!~"tmpfs|ramfs",mountpoint!="/nix/store"} / node_filesystem_size_bytes{${node},fstype!~"tmpfs|ramfs",mountpoint!="/nix/store"}'';
     containerCpuConsumption = ''sum by (namespace, pod, container) (rate(container_cpu_usage_seconds_total{job="cadvisor",container!="",container!="POD",namespace=~"$namespace",pod=~"$pod",node=~"$node"}[$__rate_interval]))'';
     activeContainerReadiness = ''kube_pod_container_status_ready{job="kube-state-metrics",namespace=~"$namespace",pod=~"$pod"} and on (namespace,pod) (kube_pod_status_phase{job="kube-state-metrics",phase=~"Running|Pending|Unknown"} == 1)'';
-    failedMetricDeliveries = ''sum by (job,instance) (rate(prometheus_remote_storage_samples_failed_total{job=~"alloy-host|alloy-kubernetes",instance=~"$host|alloy"}[$__rate_interval]))'';
     dashboard = specification:
       helpers.dashboard prometheus ({
           description = "Kanto telemetry from Vermilion, collected every 30 seconds. Unknown means telemetry is absent, not healthy.";
@@ -41,116 +39,6 @@ _: {
           variables = [hostVariable];
         }
         // specification);
-    host = dashboard {
-      uid = "kanto-host";
-      title = "Kanto host";
-      description = "Vermilion host metrics and journals. Vermilion is a single-node k3s inference server with an integrated AMD GPU that shares system memory.";
-      panels = [
-        {
-          title = "Node exporter reachable";
-          type = "stat";
-          expr = ''up{${node}}'';
-          unit = "bool";
-        }
-        {
-          title = "Uptime";
-          type = "stat";
-          expr = ''time() - node_boot_time_seconds{${node}}'';
-          unit = "s";
-        }
-        {
-          title = "CPU usage";
-          expr = ''1 - avg by (instance) (rate(node_cpu_seconds_total{${node},mode="idle"}[$__rate_interval]))'';
-          unit = "percentunit";
-        }
-        {
-          title = "Memory usage";
-          expr = ''1 - node_memory_MemAvailable_bytes{${node}} / node_memory_MemTotal_bytes{${node}}'';
-          description = "Includes GPU allocations, because the integrated GPU maps system memory through GTT.";
-          unit = "percentunit";
-        }
-        {
-          title = "CPU, memory, and IO pressure";
-          targets = [
-            (target ''rate(node_pressure_cpu_waiting_seconds_total{${node}}[$__rate_interval])'' "{{instance}} CPU waiting")
-            (target ''rate(node_pressure_memory_waiting_seconds_total{${node}}[$__rate_interval])'' "{{instance}} memory waiting")
-            (target ''rate(node_pressure_io_waiting_seconds_total{${node}}[$__rate_interval])'' "{{instance}} IO waiting")
-          ];
-          description = "Fraction of time at least one task stalled on the resource.";
-          unit = "percentunit";
-        }
-        {
-          title = "Filesystem space used";
-          expr = filesystemCapacityUsed;
-          legend = "{{instance}} {{mountpoint}}";
-          description = "/, /home, and /nix are subvolumes of one Btrfs filesystem, so they report the same usage.";
-          unit = "percentunit";
-        }
-        {
-          title = "Network receive rate";
-          expr = ''rate(node_network_receive_bytes_total{${node},device!~"lo|veth.*|cni0|flannel.*"}[$__rate_interval])'';
-          legend = "{{instance}} {{device}}";
-          description = "Physical and Tailscale interfaces. Pod-network interfaces are excluded.";
-          unit = "Bps";
-        }
-        {
-          title = "Network transmit rate";
-          expr = ''rate(node_network_transmit_bytes_total{${node},device!~"lo|veth.*|cni0|flannel.*"}[$__rate_interval])'';
-          legend = "{{instance}} {{device}}";
-          description = "Physical and Tailscale interfaces. Pod-network interfaces are excluded.";
-          unit = "Bps";
-        }
-        {
-          title = "Disk I/O rate";
-          targets = [
-            (target ''rate(node_disk_read_bytes_total{${node}}[$__rate_interval])'' "{{instance}} {{device}} read")
-            (target ''rate(node_disk_written_bytes_total{${node}}[$__rate_interval])'' "{{instance}} {{device}} write")
-          ];
-          unit = "Bps";
-        }
-        {
-          title = "Hardware temperature";
-          expr = ''node_hwmon_temp_celsius{${node}} ${chipName}'';
-          legend = "{{instance}} {{chip_name}} {{sensor}}";
-          unit = "celsius";
-        }
-        {
-          title = "GPU busy";
-          expr = ''node_drm_gpu_busy_percent{${node}}'';
-          legend = "{{instance}} {{card}}";
-          unit = "percent";
-        }
-        {
-          title = "GPU memory used";
-          targets = [
-            (target ''node_drm_memory_gtt_used_bytes{${node}}'' "{{instance}} {{card}} GTT used")
-            (target ''node_drm_memory_gtt_size_bytes{${node}}'' "{{instance}} {{card}} GTT size")
-            (target ''node_drm_memory_vram_used_bytes{${node}}'' "{{instance}} {{card}} VRAM used")
-            (target ''node_drm_memory_vram_size_bytes{${node}}'' "{{instance}} {{card}} VRAM size")
-          ];
-          description = "The integrated GPU has a small VRAM carve-out and holds models in GTT, which is system memory mapped for the GPU.";
-          unit = "bytes";
-        }
-        {
-          title = "GPU power";
-          expr = ''node_hwmon_power_average_watt{${node}} ${chipName}'';
-          legend = "{{instance}} {{chip_name}} {{sensor}}";
-          description = "Average power reported by the amdgpu driver (PPT).";
-          unit = "watt";
-        }
-        {
-          title = "Failed system services";
-          expr = ''sum by (instance) (node_systemd_unit_state{${node},state="failed"})'';
-        }
-        {
-          title = "Host logs";
-          type = "logs";
-          datasource = loki;
-          description = "System journal. Filter by unit or level in Explore.";
-          expr = ''{host=~"$host",job="systemd-journal"}'';
-        }
-      ];
-    };
     dataProtection = dashboard {
       uid = "kanto-data-protection";
       title = "Kanto data protection";
@@ -363,54 +251,35 @@ _: {
           unit = "ms";
         }
         {
+          title = "GPU busy";
+          expr = ''node_drm_gpu_busy_percent{${node}}'';
+          legend = "{{instance}} {{card}}";
+          unit = "percent";
+        }
+        {
+          title = "GPU memory used";
+          targets = [
+            (target ''node_drm_memory_gtt_used_bytes{${node}}'' "{{instance}} {{card}} GTT used")
+            (target ''node_drm_memory_gtt_size_bytes{${node}}'' "{{instance}} {{card}} GTT size")
+            (target ''node_drm_memory_vram_used_bytes{${node}}'' "{{instance}} {{card}} VRAM used")
+            (target ''node_drm_memory_vram_size_bytes{${node}}'' "{{instance}} {{card}} VRAM size")
+          ];
+          description = "The integrated GPU has a small VRAM carve-out and holds models in GTT, which is system memory mapped for the GPU.";
+          unit = "bytes";
+        }
+        {
+          title = "GPU power";
+          expr = ''node_hwmon_power_average_watt{${node}} ${chipName}'';
+          legend = "{{instance}} {{chip_name}} {{sensor}}";
+          description = "Average power reported by the amdgpu driver (PPT).";
+          unit = "watt";
+        }
+        {
           title = "Inference service logs";
           type = "logs";
           datasource = loki;
           description = "Journals of lemond, ollama, and comfyui on the host.";
           expr = ''{host=~"$host",job="systemd-journal",unit=~"lemond.service|ollama.service|comfyui.service"}'';
-        }
-      ];
-    };
-    reporting = dashboard {
-      uid = "kanto-reporting-health";
-      title = "Reporting health";
-      panels = [
-        {
-          title = "Monitoring scrape health";
-          expr = ''up{job=~"prometheus|loki|alloy-host|alloy-kubernetes",instance=~"$host|alloy"}'';
-          legend = "{{job}} {{instance}}";
-          unit = "bool";
-        }
-        {
-          title = "Queued metric samples";
-          expr = ''prometheus_remote_storage_samples_pending{job=~"alloy-host|alloy-kubernetes",instance=~"$host|alloy"}'';
-          legend = "{{job}} {{instance}}";
-        }
-        {
-          title = "Failed metric deliveries";
-          expr = failedMetricDeliveries;
-          legend = "{{job}} {{instance}}";
-          unit = "ops";
-        }
-        {
-          title = "Dropped log entries";
-          expr = ''sum by (job,instance) (rate(loki_write_dropped_entries_total{job=~"alloy-host|alloy-kubernetes",instance=~"$host|alloy"}[$__rate_interval]))'';
-          legend = "{{job}} {{instance}}";
-          unit = "ops";
-        }
-        {
-          title = "Host log heartbeats in the last five minutes";
-          datasource = loki;
-          expr = ''sum by (host) (count_over_time({cluster="kanto",service="observability-canary",host=~"$host"} |= "observability_canary" [5m]))'';
-          legend = "{{host}}";
-          description = "The host emits one heartbeat per minute. Missing heartbeats mean the host is down or log delivery has stopped.";
-        }
-        {
-          title = "Log coverage by source";
-          datasource = loki;
-          expr = ''sum by (job) (rate({cluster="kanto"}[$__auto]))'';
-          legend = "{{job}}";
-          unit = "ops";
         }
       ];
     };
@@ -422,7 +291,7 @@ _: {
         options.path = pkgs.linkFarm "kanto-dashboards" (map (item: {
           name = "${item.uid}.json";
           path = pkgs.writeText "${item.uid}.json" (builtins.toJSON item);
-        }) [host dataProtection kubernetes inference reporting]);
+        }) [dataProtection kubernetes inference]);
       }
     ];
   };

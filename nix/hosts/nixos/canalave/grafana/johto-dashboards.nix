@@ -11,7 +11,6 @@ _: {
     };
     inherit (helpers) target;
     prometheus = helpers.source "Johto Prometheus";
-    loki = helpers.source "Johto Loki";
     variable = helpers.variable prometheus;
     dashboard = uid: title: variables: panels:
       helpers.dashboard prometheus {
@@ -39,119 +38,6 @@ _: {
     node = ''job="node",instance=~"$node"'';
     btrfsAvailable = ''and on (instance) (btrfs_collector_success{${node}} == 1 and (time() - btrfs_collector_last_run_timestamp_seconds{${node}} < 900))'';
     nodeVariable = variable "node" ''label_values(up{job="node"}, instance)'';
-    filesystemCapacityUsed = ''1 - node_filesystem_avail_bytes{${node},fstype=~"btrfs|ext4|xfs|vfat|zfs",mountpoint!~"/var/lib/kubelet/.*|/nix/store"} / node_filesystem_size_bytes{${node},fstype=~"btrfs|ext4|xfs|vfat|zfs",mountpoint!~"/var/lib/kubelet/.*|/nix/store"}'';
-    overview = dashboard "johto-overview" "Johto overview" [nodeVariable] [
-      {
-        title = "Node exporter reachable";
-        type = "stat";
-        targets = [(target ''up{${node}}'' "{{instance}}")];
-        unit = "bool";
-      }
-      {
-        title = "Uptime";
-        type = "stat";
-        targets = [(target ''time() - node_boot_time_seconds{${node}}'' "{{instance}}")];
-        unit = "s";
-      }
-      {
-        title = "CPU busy";
-        targets = [
-          (target ''1 - avg by (instance) (rate(node_cpu_seconds_total{${node},mode="idle"}[$__rate_interval]))'' "{{instance}}")
-        ];
-        unit = "percentunit";
-      }
-      {
-        title = "Available memory";
-        targets = [
-          (target ''node_memory_MemAvailable_bytes{${node}}'' "{{instance}} available")
-          (target ''node_memory_MemTotal_bytes{${node}}'' "{{instance}} total")
-        ];
-        unit = "bytes";
-      }
-      {
-        title = "Memory cache and buffers";
-        targets = [
-          (target ''node_memory_Cached_bytes{${node}} + node_memory_Buffers_bytes{${node}} + node_memory_SReclaimable_bytes{${node}}'' "{{instance}} cache + buffers + reclaimable slab")
-        ];
-        unit = "bytes";
-      }
-      {
-        title = "Swap used";
-        targets = [
-          (target ''node_memory_SwapTotal_bytes{${node}} - node_memory_SwapFree_bytes{${node}}'' "{{instance}}")
-        ];
-        unit = "bytes";
-      }
-      {
-        title = "Memory pressure";
-        targets = [
-          (target ''rate(node_pressure_memory_waiting_seconds_total{${node}}[$__rate_interval])'' "{{instance}} some stalled")
-          (target ''rate(node_pressure_memory_stalled_seconds_total{${node}}[$__rate_interval])'' "{{instance}} all stalled")
-        ];
-        unit = "percentunit";
-      }
-      {
-        title = "Filesystem capacity used";
-        targets = [
-          (target filesystemCapacityUsed "{{instance}} {{mountpoint}}")
-        ];
-        unit = "percentunit";
-      }
-      {
-        title = "Disk reads and writes";
-        targets = [
-          (target ''rate(node_disk_read_bytes_total{${node},device!~"loop.*|ram.*"}[$__rate_interval])'' "{{instance}} {{device}} read")
-          (target ''rate(node_disk_written_bytes_total{${node},device!~"loop.*|ram.*"}[$__rate_interval])'' "{{instance}} {{device}} write")
-        ];
-        unit = "Bps";
-      }
-      {
-        title = "Disk busy";
-        targets = [
-          (target ''rate(node_disk_io_time_seconds_total{${node},device!~"loop.*|ram.*"}[$__rate_interval])'' "{{instance}} {{device}}")
-        ];
-        unit = "percentunit";
-      }
-      {
-        title = "Network traffic";
-        targets = [
-          (target ''rate(node_network_receive_bytes_total{${node},device!~"lo|veth.*|cali.*"}[$__rate_interval])'' "{{instance}} {{device}} receive")
-          (target ''rate(node_network_transmit_bytes_total{${node},device!~"lo|veth.*|cali.*"}[$__rate_interval])'' "{{instance}} {{device}} transmit")
-        ];
-        unit = "Bps";
-      }
-      {
-        title = "Failed systemd services";
-        type = "stat";
-        targets = [
-          (target ''sum by (instance) (node_systemd_unit_state{${node},state="failed",name=~".+[.]service"})'' "{{instance}}")
-        ];
-      }
-
-      {
-        title = "Collector health";
-        type = "table";
-        transformations = [
-          {
-            id = "filterFieldsByName";
-            options.include.names = ["instance" "collector" "Value"];
-          }
-        ];
-        unit = "bool";
-        targets = [(target ''node_scrape_collector_success{${node}}'' "{{instance}} {{collector}}")];
-      }
-
-      {
-        title = "CPU and IO pressure";
-        type = "timeseries";
-        unit = "percentunit";
-        targets = [
-          (target ''rate(node_pressure_cpu_waiting_seconds_total{${node}}[$__rate_interval])'' "{{instance}} CPU waiting")
-          (target ''rate(node_pressure_io_waiting_seconds_total{${node}}[$__rate_interval])'' "{{instance}} IO waiting")
-          (target ''rate(node_pressure_io_stalled_seconds_total{${node}}[$__rate_interval])'' "{{instance}} IO stalled")
-        ];
-      }
-    ];
     selectedPods = ''pod_workload_info{node=~"$node",namespace=~"$namespace",workload=~"$workload",pod=~"$pod"}'';
     container = ''job="cadvisor",container!="",container!="POD",image!="",namespace=~"$namespace",pod=~"$pod",node=~"$node"'';
     joinPods = expression: "(${expression}) * on (namespace, pod) group_left(workload, workload_kind) ${selectedPods}";
@@ -1028,80 +914,6 @@ _: {
         ];
       }
     ];
-    logHeartbeat = host: ''sum(count_over_time({cluster="johto",job="systemd-journal",host="${host}",unit="observability-canary.service"} |= "observability_canary" [5m])) or vector(0)'';
-    reporting = dashboard "johto-observability" "Reporting health" [nodeVariable (variable "namespace" ''label_values(kube_pod_info, namespace)'')] [
-      {
-        title = "Monitoring scrape availability";
-        type = "table";
-        targets = [
-          (target ''up{job=~"prometheus|loki|alloy-host|alloy-kubernetes"}'' "{{job}} / {{instance}}")
-        ];
-        description = "Scrape results for backends and collectors. Missing data is Unknown; it does not prove that every expected source exists.";
-      }
-      {
-        title = "Metric delivery backlog";
-        targets = [(target ''prometheus_remote_storage_samples_pending'' "{{job}} / {{instance}}")];
-        description = "Samples waiting in Alloy's persistent metric queue. Increasing backlog means reporting is delayed.";
-      }
-      {
-        title = "Loki log ingestion";
-        unit = "ops";
-        targets = [(target ''sum(rate(loki_distributor_lines_received_total[$__rate_interval]))'' "lines/s")];
-      }
-      {
-        title = "Dropped log entries";
-        unit = "ops";
-        targets = [
-          (target ''sum by(job,instance) (rate(loki_write_dropped_entries_total[$__rate_interval]))'' "{{job}} / {{instance}}")
-        ];
-        description = "Entries abandoned after delivery retries. Missing counters are Unknown, not proof that no logs were lost.";
-      }
-      {
-        title = "Monitoring memory";
-        unit = "bytes";
-        targets = [
-          (target ''process_resident_memory_bytes{job=~"prometheus|loki|alloy-host|alloy-kubernetes"}'' "{{job}} / {{instance}}")
-        ];
-      }
-      {
-        title = "Host log heartbeats in the last five minutes";
-        type = "stat";
-        datasource = loki;
-        targets = [
-          (target (logHeartbeat "olivine") "olivine")
-          (target (logHeartbeat "goldenrod") "goldenrod")
-        ];
-        description = "Each configured host emits one heartbeat per minute. Zero means none arrived in five minutes; a query failure remains Unknown.";
-      }
-      {
-        title = "Log coverage by source";
-        datasource = loki;
-        unit = "ops";
-        targets = [(target ''sum by(job) (rate({cluster="johto"}[$__auto]))'' "{{job}}")];
-      }
-      {
-        title = "Node textfile collection errors";
-        type = "stat";
-        targets = [(target ''node_textfile_scrape_error{job="node",instance=~"$node"}'' "{{instance}}")];
-      }
-      {
-        title = "Application and host logs";
-        type = "logs";
-        datasource = loki;
-        targets = [
-          (target ''{cluster="johto",job!="kubernetes-events",node=~"$node",namespace=~"$namespace"}'' "")
-        ];
-        description = "Select a node or namespace to narrow the investigation. Host journals have no namespace.";
-      }
-      {
-        title = "Kubernetes warning events";
-        type = "logs";
-        datasource = loki;
-        targets = [
-          (target ''{cluster="johto",job="kubernetes-events",namespace=~"$namespace"} | json | type="Warning"'' "")
-        ];
-      }
-    ];
   in {
     services.grafana.provision.dashboards.settings.providers = [
       {
@@ -1110,7 +922,7 @@ _: {
         options.path = pkgs.linkFarm "johto-dashboards" (map (item: {
           name = "${item.uid}.json";
           path = pkgs.writeText "${item.uid}.json" (builtins.toJSON item);
-        }) [overview storage workloads backups media reporting]);
+        }) [storage workloads backups media]);
       }
     ];
   };

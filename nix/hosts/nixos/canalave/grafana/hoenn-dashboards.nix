@@ -18,99 +18,28 @@ _: {
     backup = ''job="node",instance=~"$host",backup=~"$backup"'';
     btrfs = ''job="node",instance=~"$host",filesystem=~"$filesystem"'';
     btrfsAvailable = ''and on (host) (btrfs_collector_success{${node}} == 1 and (time() - btrfs_collector_last_run_timestamp_seconds{${node}} < 900))'';
-    macosMemoryUsage = ''(node_memory_active_bytes{${node}} + node_memory_wired_bytes{${node}} + node_memory_compressed_bytes{${node}}) / node_memory_total_bytes{${node}}'';
     containerCpuConsumption = ''sum by (namespace, pod, container) (rate(container_cpu_usage_seconds_total{job="cadvisor",container!="",container!="POD",namespace=~"$namespace",pod=~"$pod",node=~"$node"}[$__rate_interval]))'';
     activeContainerReadiness = ''kube_pod_container_status_ready{job="kube-state-metrics",namespace=~"$namespace",pod=~"$pod"} and on (namespace,pod) (kube_pod_status_phase{job="kube-state-metrics",phase=~"Running|Pending|Unknown"} == 1)'';
-    failedMetricDeliveries = ''sum by (job,instance) (rate(prometheus_remote_storage_samples_failed_total{job=~"alloy-host|alloy-kubernetes",instance=~"$host|alloy"}[$__rate_interval]))'';
     panel = helpers.panel prometheus;
     variable = helpers.variable prometheus;
-    dashboard = helpers.dashboard prometheus {
-      uid = "hoenn-desktops";
-      title = "Hoenn desktops";
-      description = "Desktop metrics and logs on Mauville. Sleeping or disconnected hosts leave gaps. Linux and macOS expose different collectors.";
+    baseDashboard = helpers.dashboard prometheus {
+      uid = "hoenn-base";
+      title = "Hoenn";
+      description = "Desktop metrics and logs on Mauville. Sleeping or disconnected hosts leave gaps.";
       tags = ["hoenn"];
       variables = [
         (variable "host" ''label_values(up{job="node"}, instance)'')
       ];
-      panels = [
-        {
-          title = "Time since last sample";
-          description = "Age of the latest node scrape timestamp in the past 24 hours, including sleeping hosts. Unknown means no sample in that window.";
-          expr = ''time() - max by (host) (max_over_time(timestamp(up{${node}})[24h:1m]))'';
-          unit = "s";
-        }
-        {
-          title = "CPU usage";
-          expr = ''1 - avg by (host) (rate(node_cpu_seconds_total{${node},mode="idle"}[$__rate_interval]))'';
-          unit = "percentunit";
-        }
-        {
-          title = "Linux memory usage";
-          expr = ''1 - node_memory_MemAvailable_bytes{${node}} / node_memory_MemTotal_bytes{${node}}'';
-          unit = "percentunit";
-        }
-        {
-          title = "macOS memory usage";
-          expr = macosMemoryUsage;
-          unit = "percentunit";
-        }
-        {
-          title = "Filesystem space used";
-          expr = ''1 - node_filesystem_avail_bytes{${node},fstype!~"tmpfs|ramfs"} / node_filesystem_size_bytes{${node},fstype!~"tmpfs|ramfs"}'';
-          legend = "{{host}} {{mountpoint}}";
-          unit = "percentunit";
-        }
-        {
-          title = "Network receive rate";
-          expr = ''rate(node_network_receive_bytes_total{${node},device!~"lo|lo0|veth.*|cali.*"}[$__rate_interval])'';
-          legend = "{{host}} {{device}}";
-          unit = "Bps";
-        }
-        {
-          title = "Network transmit rate";
-          expr = ''rate(node_network_transmit_bytes_total{${node},device!~"lo|lo0|veth.*|cali.*"}[$__rate_interval])'';
-          legend = "{{host}} {{device}}";
-          unit = "Bps";
-        }
-        {
-          title = "Disk I/O rate";
-          expr = ''rate(node_disk_read_bytes_total{${node}}[$__rate_interval]) + rate(node_disk_written_bytes_total{${node}}[$__rate_interval])'';
-          legend = "{{host}} {{device}}";
-          unit = "Bps";
-        }
-        {
-          title = "Hardware temperature";
-          expr = ''node_hwmon_temp_celsius{${node}}'';
-          legend = "{{host}} {{chip}} {{sensor}}";
-          unit = "celsius";
-        }
-        {
-          title = "Battery charge";
-          expr = ''node_power_supply_capacity{${node}}'';
-          legend = "{{host}} {{power_supply}}";
-          unit = "percent";
-        }
-        {
-          title = "Failed system services";
-          expr = ''sum by (host) (node_systemd_unit_state{${node},state="failed"})'';
-        }
-        {
-          title = "Desktop logs";
-          type = "logs";
-          datasource = loki;
-          description = "Linux system and user journals, plus macOS file-based system logs. Filter Linux logs by unit, user_unit, or level in Explore.";
-          expr = ''{host=~"$host",job=~"systemd-journal|system-log"}'';
-        }
-      ];
+      panels = [];
     };
     driveHealth =
-      dashboard
+      baseDashboard
       // {
         uid = "hoenn-drive-health";
         title = "Hoenn drive health";
         description = "Linux SMART and NVMe health collected every five minutes. Unsupported or sleeping drives may omit metrics; exporter availability alone does not prove drive health.";
         templating.list =
-          dashboard.templating.list
+          baseDashboard.templating.list
           ++ [
             (variable "drive" ''label_values(smartctl_device{job="smartctl",host=~"$host"}, device)'')
           ];
@@ -205,7 +134,7 @@ _: {
         ];
       };
     dataProtection =
-      dashboard
+      baseDashboard
       // {
         uid = "hoenn-data-protection";
         title = "Hoenn data protection";
@@ -215,7 +144,7 @@ _: {
           to = "now";
         };
         templating.list =
-          dashboard.templating.list
+          baseDashboard.templating.list
           ++ map (item: (variable item.name item.query) // {inherit (item) label;}) [
             {
               name = "backup";
@@ -317,7 +246,7 @@ _: {
         ];
       };
     kubernetes =
-      dashboard
+      baseDashboard
       // {
         uid = "hoenn-kubernetes-workloads";
         title = "Kubernetes workloads";
@@ -389,50 +318,6 @@ _: {
             }
           ]
           ++ (import ./_flux-panels.nix {inherit target;}));
-      };
-    reporting =
-      dashboard
-      // {
-        uid = "hoenn-reporting-health";
-        title = "Reporting health";
-        panels = lib.imap0 panel [
-          {
-            title = "Monitoring scrape health";
-            expr = ''up{job=~"prometheus|loki|alloy-host|alloy-kubernetes",instance=~"$host|alloy"}'';
-            legend = "{{job}} {{instance}}";
-            unit = "bool";
-          }
-          {
-            title = "Queued metric samples";
-            expr = ''prometheus_remote_storage_samples_pending{job=~"alloy-host|alloy-kubernetes",instance=~"$host|alloy"}'';
-            legend = "{{job}} {{instance}}";
-          }
-          {
-            title = "Failed metric deliveries";
-            expr = failedMetricDeliveries;
-            legend = "{{job}} {{instance}}";
-            unit = "ops";
-          }
-          {
-            title = "Dropped log entries";
-            expr = ''sum by (job,instance) (rate(loki_write_dropped_entries_total{job=~"alloy-host|alloy-kubernetes",instance=~"$host|alloy"}[$__rate_interval]))'';
-            legend = "{{job}} {{instance}}";
-            unit = "ops";
-          }
-          {
-            title = "Host log heartbeats in the last five minutes";
-            datasource = loki;
-            expr = ''sum by (host) (count_over_time({cluster="hoenn",service="observability-canary",host=~"$host"} |= "observability_canary" [5m]))'';
-            description = "Each awake host emits one heartbeat per minute. Missing heartbeats can mean the host is asleep or log delivery has stopped.";
-          }
-          {
-            title = "Log coverage by source";
-            datasource = loki;
-            expr = ''sum by (job) (rate({cluster="hoenn"}[$__auto]))'';
-            legend = "{{job}}";
-            unit = "ops";
-          }
-        ];
       };
     thimbleLogs = ''{cluster="hoenn",namespace="thimble",container="thimble"}'';
     thimbleQuantile = q: metric: by: ''histogram_quantile(${q}, sum by (${by}le) (rate(${metric}_bucket{job="thimble"}[$__range])))'';
@@ -552,7 +437,7 @@ _: {
         options.path = pkgs.linkFarm "hoenn-dashboards" (map (item: {
           name = "${item.uid}.json";
           path = pkgs.writeText "${item.uid}.json" (builtins.toJSON item);
-        }) [dashboard driveHealth dataProtection kubernetes reporting thimble]);
+        }) [driveHealth dataProtection kubernetes thimble]);
       }
     ];
   };
