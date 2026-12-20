@@ -28,7 +28,7 @@
   in {
     checks = {
       sops-recipients = inputs.dvnpkgs.lib.hygiene.mkSopsPolicyCheck {
-        inherit lib pkgs activeHosts;
+        inherit lib pkgs self activeHosts;
         dvnSops = inputs'.dvnpkgs.packages.dvn-sops;
         root = ../.;
         flux = true;
@@ -58,6 +58,11 @@
         profiles = ["core" "secrets" "deployment"];
         extraRulesDir = ../policy/ast-grep/rules;
         extraTestsDir = ../policy/ast-grep/tests;
+      };
+
+      renovate-config = inputs.dvnpkgs.lib.hygiene.mkRenovateCheck {
+        inherit pkgs;
+        renovateConfig = ../renovate.json;
       };
     };
   };
