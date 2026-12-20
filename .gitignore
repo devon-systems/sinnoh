@@ -7,8 +7,9 @@
 .zed/
 result
 
+# OpenTofu state lives in B2; keep the provider lock file tracked so every
+# machine and CI run resolves the same provider versions.
 terraform/.terraform/
-terraform/.terraform.lock.hcl
 terraform/*.tfstate
 terraform/*.tfstate.*
 terraform/*.tfplan
