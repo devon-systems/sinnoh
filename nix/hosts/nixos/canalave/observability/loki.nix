@@ -30,6 +30,11 @@ _: {
           retention_period = "30d";
           # Exact top-path queries aggregate more than the default 500 paths.
           max_query_series = 10000;
+          ingestion_rate_mb = 2;
+          ingestion_burst_size_mb = 4;
+          per_stream_rate_limit = "1MB";
+          per_stream_rate_limit_burst = "2MB";
+          max_line_size = "256KB";
         };
 
         schema_config.configs = [
