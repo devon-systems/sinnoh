@@ -61,7 +61,7 @@
             }
             {
               source_matchers = [''alertname="KubernetesDeploymentUnavailable"'' ''namespace=~"slingshot|skytrace"''];
-              target_matchers = [''alertname=~"PublicServiceHTTPErrorRateHigh|PublicServiceLatencyHigh"''];
+              target_matchers = [''alertname=~"PublicServiceHTTPErrorRateHigh|PublicServiceLatencyHigh|SlingshotUpstreamErrorRateHigh"''];
               equal = ["cluster" "namespace"];
             }
           ];

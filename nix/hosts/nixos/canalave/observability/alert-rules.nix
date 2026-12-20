@@ -222,7 +222,11 @@ _: {
                   expr = ''
                     label_replace(
                       (
-                        sum by (service) (rate(traefik_router_requests_total{job="traefik",service=~"(slingshot|skytrace)-.*@kubernetes",code=~"5.."}[5m]))
+                        (
+                          sum by (service) (rate(traefik_router_requests_total{job="traefik",service=~"skytrace-.*@kubernetes",code=~"5.."}[5m]))
+                          or
+                          sum by (service) (rate(traefik_router_requests_total{job="traefik",service=~"slingshot-.*@kubernetes",code=~"50[234]"}[5m]))
+                        )
                         / sum by (service) (rate(${serviceRequests}[5m]))
                         > 0.05
                       ) and on (service) (${serviceTraffic}),
@@ -232,7 +236,24 @@ _: {
                   duration = "10m";
                   severity = "critical";
                   summary = "A public service has a sustained HTTP 5xx error rate";
-                  description = "More than 5% of requests have returned HTTP 5xx for ten minutes, with at least 50 requests per five-minute window. Router counters include gateway failures. HTTP 400 is not classified as a server failure.";
+                  description = "More than 5% of requests have returned HTTP 5xx (502/503/504 gateway failures for Slingshot; any 5xx for Skytrace) for ten minutes, with at least 50 requests per five-minute window. HTTP 400 is not classified as a server failure.";
+                })
+                (alert {
+                  name = "SlingshotUpstreamErrorRateHigh";
+                  expr = ''
+                    label_replace(
+                      (
+                        sum by (service) (rate(traefik_router_requests_total{job="traefik",service=~"slingshot-.*@kubernetes",code="500"}[5m]))
+                        / sum by (service) (rate(traefik_router_requests_total{job="traefik",service=~"slingshot-.*@kubernetes"}[5m]))
+                        > 0.25
+                      ) and on (service) (sum by (service) (increase(traefik_router_requests_total{job="traefik",service=~"slingshot-.*@kubernetes"}[5m])) >= 50),
+                      "namespace", "$1", "service", "(slingshot)-.*"
+                    )
+                  '';
+                  duration = "15m";
+                  severity = "warning";
+                  summary = "Slingshot is returning a high rate of HTTP 500 responses";
+                  description = "More than 25% of Slingshot requests have returned HTTP 500 for 15 minutes. Slingshot maps unreachable upstream PDS fetches to HTTP 500; check whether a broad upstream outage or local DNS/egress failure is occurring.";
                 })
                 (alert {
                   name = "PublicServiceLatencyHigh";

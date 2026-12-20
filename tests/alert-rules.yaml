@@ -152,6 +152,42 @@ tests:
         exp_samples:
           - labels: '{namespace="slingshot"}'
             value: 1
+  - name: Slingshot upstream 500s do not page critical unless severe
+    interval: 1m
+    input_series:
+      - series: traefik_router_requests_total{job="traefik",service="slingshot-slingshot-http@kubernetes",code="500"}
+        values: 0+10x20
+      - series: traefik_router_requests_total{job="traefik",service="slingshot-slingshot-http@kubernetes",code="200"}
+        values: 0+110x20
+      - series: traefik_router_requests_total{job="traefik",service="skytrace-skytrace-http@kubernetes",code="500"}
+        values: 0+12x20
+      - series: traefik_router_requests_total{job="traefik",service="skytrace-skytrace-http@kubernetes",code="200"}
+        values: 0+108x20
+    promql_expr_test:
+      - expr: sum by (namespace) (ALERTS{alertname="PublicServiceHTTPErrorRateHigh",alertstate="firing"})
+        eval_time: 12m
+        exp_samples:
+          - labels: '{namespace="skytrace"}'
+            value: 1
+      - expr: sum by (namespace) (ALERTS{alertname="SlingshotUpstreamErrorRateHigh",alertstate="firing"})
+        eval_time: 20m
+        exp_samples: []
+  - name: Severe Slingshot 500 spikes still warn after 15 minutes
+    interval: 1m
+    input_series:
+      - series: traefik_router_requests_total{job="traefik",service="slingshot-slingshot-http@kubernetes",code="500"}
+        values: 0+36x20
+      - series: traefik_router_requests_total{job="traefik",service="slingshot-slingshot-http@kubernetes",code="200"}
+        values: 0+84x20
+    promql_expr_test:
+      - expr: sum by (namespace) (ALERTS{alertname="SlingshotUpstreamErrorRateHigh",alertstate="firing"})
+        eval_time: 15m30s
+        exp_samples: []
+      - expr: sum by (namespace) (ALERTS{alertname="SlingshotUpstreamErrorRateHigh",alertstate="firing"})
+        eval_time: 17m
+        exp_samples:
+          - labels: '{namespace="slingshot"}'
+            value: 1
   - name: Low traffic does not turn isolated HTTP failures into an error-rate alert
     interval: 1m
     input_series:
