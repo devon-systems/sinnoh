@@ -20,8 +20,6 @@ _: {
     hostVariable = variable "host" ''label_values(up{job="node"}, instance)'';
     chipName = ''* on (instance, chip) group_left(chip_name) node_hwmon_chip_names{${node}}'';
     inferenceUnits = ''name=~"lemond.service|ollama.service|comfyui.service"'';
-    containerCpuConsumption = ''sum by (namespace, pod, container) (rate(container_cpu_usage_seconds_total{job="cadvisor",container!="",container!="POD",namespace=~"$namespace",pod=~"$pod",node=~"$node"}[$__rate_interval]))'';
-    activeContainerReadiness = ''kube_pod_container_status_ready{job="kube-state-metrics",namespace=~"$namespace",pod=~"$pod"} and on (namespace,pod) (kube_pod_status_phase{job="kube-state-metrics",phase=~"Running|Pending|Unknown"} == 1)'';
     dashboard = specification:
       helpers.dashboard prometheus ({
           description = "Kanto telemetry from Vermilion, collected every 30 seconds. Unknown means telemetry is absent, not healthy.";
@@ -89,78 +87,6 @@ _: {
           description = "Nonzero means Alloy could not read or parse a metrics file, including the backup results.";
         }
       ];
-    };
-    kubernetes = dashboard {
-      uid = "kanto-kubernetes-workloads";
-      title = "Kubernetes workloads";
-      variables = [
-        (variable "node" ''label_values(kube_node_info{job="kube-state-metrics"}, node)'')
-        (variable "namespace" ''label_values(pod_workload_info{node=~"$node"}, namespace)'')
-        (variable "pod" ''label_values(pod_workload_info{node=~"$node",namespace=~"$namespace"}, pod)'')
-      ];
-      panels =
-        [
-          {
-            title = "Collector scrape health";
-            expr = ''up{job=~"cadvisor|kube-state-metrics|flux"}'';
-            legend = "{{job}} {{instance}}";
-            unit = "bool";
-          }
-          {
-            title = "Pod placement";
-            type = "table";
-            expr = ''pod_workload_info{node=~"$node",namespace=~"$namespace",pod=~"$pod"}'';
-            transformations = [
-              {
-                id = "filterFieldsByName";
-                options.include.names = ["namespace" "workload" "pod" "node"];
-              }
-            ];
-          }
-          {
-            title = "Container CPU consumption";
-            expr = containerCpuConsumption;
-            legend = "{{namespace}} {{pod}} {{container}}";
-            unit = "cores";
-          }
-          {
-            title = "Container memory working set";
-            expr = ''container_memory_working_set_bytes{job="cadvisor",container!="",container!="POD",namespace=~"$namespace",pod=~"$pod",node=~"$node"}'';
-            legend = "{{namespace}} {{pod}} {{container}}";
-            unit = "bytes";
-          }
-          {
-            title = "Container restarts in selected range";
-            expr = ''increase(kube_pod_container_status_restarts_total{job="kube-state-metrics",namespace=~"$namespace",pod=~"$pod"}[$__range])'';
-            legend = "{{namespace}} {{pod}} {{container}}";
-          }
-          {
-            title = "Active container readiness";
-            expr = activeContainerReadiness;
-            legend = "{{namespace}} {{pod}} {{container}}";
-            unit = "bool";
-          }
-          {
-            title = "Deployment replicas";
-            targets = [
-              (target ''kube_deployment_spec_replicas{job="kube-state-metrics",namespace=~"$namespace"}'' "{{namespace}} {{deployment}} desired")
-              (target ''kube_deployment_status_replicas_available{job="kube-state-metrics",namespace=~"$namespace"}'' "{{namespace}} {{deployment}} available")
-            ];
-          }
-          {
-            title = "Pod logs";
-            type = "logs";
-            datasource = loki;
-            expr = ''{cluster="kanto",job!="kubernetes-events",namespace=~"$namespace",pod=~"$pod",node=~"$node"}'';
-          }
-          {
-            title = "Kubernetes warning events";
-            type = "logs";
-            datasource = loki;
-            expr = ''{cluster="kanto",job="kubernetes-events",namespace=~"$namespace"} | json | type="Warning"'';
-          }
-        ]
-        ++ import ./_flux-panels.nix {inherit target;};
     };
     inference = dashboard {
       uid = "kanto-inference";
@@ -291,7 +217,7 @@ _: {
         options.path = pkgs.linkFarm "kanto-dashboards" (map (item: {
           name = "${item.uid}.json";
           path = pkgs.writeText "${item.uid}.json" (builtins.toJSON item);
-        }) [dataProtection kubernetes inference]);
+        }) [dataProtection inference]);
       }
     ];
   };

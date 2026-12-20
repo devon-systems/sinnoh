@@ -18,8 +18,6 @@ _: {
     backup = ''job="node",instance=~"$host",backup=~"$backup"'';
     btrfs = ''job="node",instance=~"$host",filesystem=~"$filesystem"'';
     btrfsAvailable = ''and on (host) (btrfs_collector_success{${node}} == 1 and (time() - btrfs_collector_last_run_timestamp_seconds{${node}} < 900))'';
-    containerCpuConsumption = ''sum by (namespace, pod, container) (rate(container_cpu_usage_seconds_total{job="cadvisor",container!="",container!="POD",namespace=~"$namespace",pod=~"$pod",node=~"$node"}[$__rate_interval]))'';
-    activeContainerReadiness = ''kube_pod_container_status_ready{job="kube-state-metrics",namespace=~"$namespace",pod=~"$pod"} and on (namespace,pod) (kube_pod_status_phase{job="kube-state-metrics",phase=~"Running|Pending|Unknown"} == 1)'';
     panel = helpers.panel prometheus;
     variable = helpers.variable prometheus;
     baseDashboard = helpers.dashboard prometheus {
@@ -245,80 +243,6 @@ _: {
           }
         ];
       };
-    kubernetes =
-      baseDashboard
-      // {
-        uid = "hoenn-kubernetes-workloads";
-        title = "Kubernetes workloads";
-        refresh = "30s";
-        templating.list = [
-          (variable "node" ''label_values(kube_node_info{job="kube-state-metrics"}, node)'')
-          (variable "namespace" ''label_values(pod_workload_info{node=~"$node"}, namespace)'')
-          (variable "pod" ''label_values(pod_workload_info{node=~"$node",namespace=~"$namespace"}, pod)'')
-        ];
-        panels = lib.imap0 panel ([
-            {
-              title = "Collector scrape health";
-              expr = ''up{job=~"cadvisor|kube-state-metrics|flux"}'';
-              legend = "{{job}} {{instance}}";
-              unit = "bool";
-            }
-            {
-              title = "Pod placement";
-              type = "table";
-              expr = ''pod_workload_info{node=~"$node",namespace=~"$namespace",pod=~"$pod"}'';
-              transformations = [
-                {
-                  id = "filterFieldsByName";
-                  options.include.names = ["namespace" "workload" "pod" "node"];
-                }
-              ];
-            }
-            {
-              title = "Container CPU consumption";
-              expr = containerCpuConsumption;
-              legend = "{{namespace}} {{pod}} {{container}}";
-              unit = "cores";
-            }
-            {
-              title = "Container memory working set";
-              expr = ''container_memory_working_set_bytes{job="cadvisor",container!="",container!="POD",namespace=~"$namespace",pod=~"$pod",node=~"$node"}'';
-              legend = "{{namespace}} {{pod}} {{container}}";
-              unit = "bytes";
-            }
-            {
-              title = "Container restarts in selected range";
-              expr = ''increase(kube_pod_container_status_restarts_total{job="kube-state-metrics",namespace=~"$namespace",pod=~"$pod"}[$__range])'';
-              legend = "{{namespace}} {{pod}} {{container}}";
-            }
-            {
-              title = "Active container readiness";
-              expr = activeContainerReadiness;
-              legend = "{{namespace}} {{pod}} {{container}}";
-              unit = "bool";
-            }
-            {
-              title = "Deployment replicas";
-              targets = [
-                (target ''kube_deployment_spec_replicas{job="kube-state-metrics",namespace=~"$namespace"}'' "{{namespace}} {{deployment}} desired")
-                (target ''kube_deployment_status_replicas_available{job="kube-state-metrics",namespace=~"$namespace"}'' "{{namespace}} {{deployment}} available")
-              ];
-            }
-            {
-              title = "Pod logs";
-              type = "logs";
-              datasource = loki;
-              expr = ''{cluster="hoenn",job!="kubernetes-events",namespace=~"$namespace",pod=~"$pod",node=~"$node"}'';
-            }
-            {
-              title = "Kubernetes warning events";
-              type = "logs";
-              datasource = loki;
-              expr = ''{cluster="hoenn",job="kubernetes-events",namespace=~"$namespace"} | json | type="Warning"'';
-            }
-          ]
-          ++ (import ./_flux-panels.nix {inherit target;}));
-      };
     thimbleLogs = ''{cluster="hoenn",namespace="thimble",container="thimble"}'';
     thimbleQuantile = q: metric: by: ''histogram_quantile(${q}, sum by (${by}le) (rate(${metric}_bucket{job="thimble"}[$__range])))'';
     thimbleIncrease = by: metric: ''sum by (${by}) (increase(${metric}{job="thimble"}[$__range]))'';
@@ -437,7 +361,7 @@ _: {
         options.path = pkgs.linkFarm "hoenn-dashboards" (map (item: {
           name = "${item.uid}.json";
           path = pkgs.writeText "${item.uid}.json" (builtins.toJSON item);
-        }) [driveHealth dataProtection kubernetes thimble]);
+        }) [driveHealth dataProtection thimble]);
       }
     ];
   };
