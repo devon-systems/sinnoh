@@ -168,6 +168,27 @@
         tooltip.mode = "multi";
       };
   };
+  datasourceRef = type: name: {
+    inherit type;
+    uid = "\${${name}}";
+  };
+  datasourceVariable = {
+    name,
+    query,
+    default,
+    regex ? "",
+  }: let
+    resolved = source default;
+  in {
+    inherit name query regex;
+    label = lib.toUpper (builtins.substring 0 1 name) + builtins.substring 1 (-1) name;
+    type = "datasource";
+    refresh = 1;
+    current = {
+      text = default;
+      value = resolved.uid;
+    };
+  };
   variable = datasource: name: query: {
     inherit name query;
     label = lib.toUpper (builtins.substring 0 1 name) + builtins.substring 1 (-1) name;
@@ -202,5 +223,5 @@
     panels = lib.imap0 (panel datasource) specification.panels;
   };
 in {
-  inherit source target panel variable dashboard;
+  inherit source datasourceRef datasourceVariable target panel variable dashboard;
 }
