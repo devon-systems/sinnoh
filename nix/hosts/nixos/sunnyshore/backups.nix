@@ -14,6 +14,7 @@ _: {
       extraBackupArgs = ["--cleanup-cache"];
       initialize = true;
       passwordFile = config.sops.secrets.restic-password.path;
+      checkOpts = ["--with-cache" "--read-data-subset=1/30"];
       pruneOpts = [
         "--keep-daily 7"
         "--keep-weekly 4"
