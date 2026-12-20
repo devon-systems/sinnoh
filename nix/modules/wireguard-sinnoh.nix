@@ -54,16 +54,27 @@
         ips = ["${currentNode.address}/24"];
         listenPort = 51820;
         privateKeyFile = config.sops.secrets.wireguard-sinnoh-private.path;
-        postSetup = ''
-          ${resolvectl} dns sinnoh 10.254.0.2
-          ${resolvectl} domain sinnoh ~sinnoh
-          ${resolvectl} default-route sinnoh false
-        '';
 
         peers = lib.mapAttrsToList makePeer peerNodes;
       };
     };
 
     systemd.services.wireguard-sinnoh.after = ["systemd-resolved.service"];
+    systemd.services.wireguard-sinnoh-dns = {
+      description = "Configure split DNS for the Sinnoh WireGuard interface";
+      after = ["wireguard-sinnoh.service" "systemd-resolved.service"];
+      bindsTo = ["wireguard-sinnoh.service"];
+      partOf = ["systemd-resolved.service"];
+      wantedBy = ["wireguard-sinnoh.service" "systemd-resolved.service"];
+      serviceConfig = {
+        Type = "oneshot";
+        RemainAfterExit = true;
+        ExecStart = [
+          "${resolvectl} dns sinnoh ${nodes.sunnyshore.address}"
+          "${resolvectl} domain sinnoh ~sinnoh"
+          "${resolvectl} default-route sinnoh false"
+        ];
+      };
+    };
   };
 }
