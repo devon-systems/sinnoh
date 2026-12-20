@@ -10,7 +10,6 @@
       standaloneCachedInputs = [
         "determinate"
         "dvnpkgs"
-        "lanzaboote"
       ];
     };
   };
