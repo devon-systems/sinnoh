@@ -18,15 +18,19 @@ spec:
       nodeSelector:
         kubernetes.io/hostname: canalave
       securityContext:
+        fsGroup: 65532
         seccompProfile:
           type: RuntimeDefault
       containers:
         - name: slingshot
           securityContext:
+            runAsNonRoot: true
+            runAsUser: 65532
+            runAsGroup: 65532
             allowPrivilegeEscalation: false
             capabilities:
               drop:
-                - NET_RAW
+                - ALL
           image: ghcr.io/alyraffauf/slingshot:latest@sha256:ff8fa414edb73aed0cefb908deb52e7701a8a54a8e1e6cc2358c90055673570a
           env:
             - name: SLINGSHOT_COLLECT_METRICS

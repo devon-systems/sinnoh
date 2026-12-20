@@ -31,6 +31,9 @@ spec:
     metadata:
       labels:
         app: tranquil-pds-valkey
+      annotations:
+        security.aly.codes/exception-drop-all: "Valkey entrypoint chowns /data and drops privileges with su-exec."
+        security.aly.codes/exception-non-root: "Valkey entrypoint starts as root to fix /data ownership before su-exec valkey."
     spec:
       automountServiceAccountToken: false
       enableServiceLinks: false

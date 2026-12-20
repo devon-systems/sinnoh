@@ -29,6 +29,8 @@ spec:
     metadata:
       labels:
         app: vaultwarden
+      annotations:
+        security.aly.codes/exception-non-root: "Upstream vaultwarden/server image runs as root and owns the /data PVC."
     spec:
       automountServiceAccountToken: false
       enableServiceLinks: false
@@ -41,7 +43,7 @@ spec:
             allowPrivilegeEscalation: false
             capabilities:
               drop:
-                - NET_RAW
+                - ALL
           image: vaultwarden/server:latest@sha256:4fe17f415f90087377d37c755e0ea3cf189dcc6794e49cdd2a9adbb4937d9e1f
           env:
             - name: DOMAIN

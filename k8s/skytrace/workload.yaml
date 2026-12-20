@@ -24,7 +24,7 @@ spec:
         - maxSkew: 1
           minDomains: 2
           topologyKey: kubernetes.io/hostname
-          whenUnsatisfiable: DoNotSchedule
+          whenUnsatisfiable: ScheduleAnyway
           matchLabelKeys:
             - pod-template-hash
           labelSelector:
@@ -33,10 +33,13 @@ spec:
       containers:
         - name: skytrace
           securityContext:
+            runAsNonRoot: true
+            runAsUser: 1000
+            runAsGroup: 1000
             allowPrivilegeEscalation: false
             capabilities:
               drop:
-                - NET_RAW
+                - ALL
           image: ghcr.io/alyraffauf/skytrace:latest@sha256:d7d1ee7fcd0f64ad85ecb93321441aaa8e32feea9cb15f6f8a4f514c09e0f110
           env:
             - name: SKYTRACE_MODLIST_THRESHOLD
@@ -84,3 +87,14 @@ spec:
     - name: http
       port: 80
       targetPort: http
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: skytrace
+  namespace: skytrace
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: skytrace

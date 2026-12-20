@@ -39,6 +39,12 @@ spec:
             tcpSocket:
               port: telnet
             periodSeconds: 5
+          livenessProbe:
+            tcpSocket:
+              port: telnet
+            initialDelaySeconds: 10
+            periodSeconds: 15
+            failureThreshold: 3
           resources:
             requests:
               cpu: 10m

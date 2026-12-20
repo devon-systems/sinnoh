@@ -164,11 +164,11 @@
         "uv2nix": "uv2nix"
       },
       "locked": {
-        "lastModified": 1797747425,
-        "narHash": "sha256-Tzz6FtF74UMITAm36z4+QACffbiIlxREsZckh0yspM8=",
+        "lastModified": 1797750333,
+        "narHash": "sha256-uvizgaE3hOWTqP3IyVUE7P2svazuM0KRf1GtOHA94TY=",
         "owner": "devon-systems",
         "repo": "dvnpkgs",
-        "rev": "4fa9773c736b26df3895b6b84dab374fe2310d2d",
+        "rev": "5c51542b20d3fcaa856654089d22b553928a79dd",
         "type": "github"
       },
       "original": {
@@ -350,11 +350,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797468427,
-        "narHash": "sha256-HVb6hf9ZKZqFM4t+FsRSGw7o5kDUiDBu3b0m8f62pRc=",
+        "lastModified": 1797704897,
+        "narHash": "sha256-zSyRea/mnNy15YCqh1lnbk+9x14NIbIjcvKBaXjFzQk=",
         "owner": "nix-darwin",
         "repo": "nix-darwin",
-        "rev": "6243c96409db44b509eb82bd0fefb04944c30bea",
+        "rev": "1396a335e0dc37fe89054a3ebb8dca21361af30d",
         "type": "github"
       },
       "original": {
@@ -623,11 +623,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797665481,
-        "narHash": "sha256-B4t8D4XDN1HzgYcZ6TIOaE/pR7NPQ8BRBl8KMAXP/GI=",
+        "lastModified": 1797749828,
+        "narHash": "sha256-sa33nJezECugf1A+TvHncmdJSFbgRYaiLcDvIQGAFjI=",
         "owner": "devon-systems",
         "repo": "wg-hoenn",
-        "rev": "2131bf81df58d4b0c4f22801999dcb15d3fbebce",
+        "rev": "6165eea8e52c524f037828b9edd6cb3c8e6de27c",
         "type": "github"
       },
       "original": {

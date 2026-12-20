@@ -16,6 +16,8 @@ spec:
     metadata:
       labels:
         app: morsels
+      annotations:
+        security.aly.codes/exception-non-root: "Morsels image runs uv/hypercorn as root without a non-root USER."
     spec:
       automountServiceAccountToken: false
       enableServiceLinks: false
@@ -28,7 +30,7 @@ spec:
             allowPrivilegeEscalation: false
             capabilities:
               drop:
-                - NET_RAW
+                - ALL
           image: ghcr.io/alyraffauf/morsels:latest@sha256:a16a51a3571deffe9c372aa604e78694c9bb1d75201ce903a4c8f19ec42a39a0
           ports:
             - name: http
@@ -59,7 +61,8 @@ spec:
               port: http
       volumes:
         - name: data
-          emptyDir: {}
+          emptyDir:
+            sizeLimit: 1Gi
 ---
 apiVersion: v1
 kind: Service

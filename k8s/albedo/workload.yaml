@@ -24,7 +24,7 @@ spec:
         - maxSkew: 1
           minDomains: 2
           topologyKey: kubernetes.io/hostname
-          whenUnsatisfiable: DoNotSchedule
+          whenUnsatisfiable: ScheduleAnyway
           matchLabelKeys:
             - pod-template-hash
           labelSelector:
@@ -70,3 +70,14 @@ spec:
     - name: http
       port: 80
       targetPort: http
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: albedo
+  namespace: albedo
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: albedo
