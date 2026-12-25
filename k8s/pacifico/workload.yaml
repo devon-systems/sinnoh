@@ -28,7 +28,7 @@ spec:
               app: pacifico
       containers:
         - name: pacifico
-          image: ghcr.io/alyraffauf/pacifico:latest@sha256:8449e1c01092efde895fd8884ed7baa14540050a30d8174b5f3894bd7e429e68
+          image: ghcr.io/alyraffauf/pacifico:latest@sha256:cc94a10f4628fb3a64243c78306b0f3a90b3198bac63f369ea211483b9fc0c4b
           env:
             - name: PUBLIC_ORIGIN
               value: https://aly.social
