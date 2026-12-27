@@ -1,12 +1,17 @@
-_: {
-  flake.nixosModules.sunnyshore = {config, ...}: {
+{self, ...}: {
+  flake.nixosModules.sunnyshore = {
+    config,
+    pkgs,
+    ...
+  }: {
     services.restic.backups.k3s = {
+      package = self.lib.resticWithoutRclone pkgs;
       paths = [
         "/var/lib/rancher/k3s/server/db/snapshots"
         "/var/lib/rancher/k3s/server/cred"
         "/var/lib/rancher/k3s/server/tls"
       ];
-      repository = "rclone:b2:aly-backups/sinnoh/sunnyshore/k3s";
+      repository = self.lib.b2BackupRepository "sinnoh/sunnyshore/k3s";
       backupPrepareCommand = ''
         ${config.services.k3s.package}/bin/k3s etcd-snapshot save &&
         ${config.services.k3s.package}/bin/k3s etcd-snapshot prune --snapshot-retention 5
@@ -20,7 +25,7 @@ _: {
         "--keep-weekly 4"
         "--keep-monthly 12"
       ];
-      rcloneConfigFile = config.sops.secrets.rclone-b2.path;
+      environmentFile = config.sops.templates.restic-b2-env.path;
       timerConfig = {
         FixedRandomDelay = true;
         OnCalendar = "daily";

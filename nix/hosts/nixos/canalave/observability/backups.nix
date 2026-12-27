@@ -1,15 +1,20 @@
-_: {
-  flake.nixosModules.canalave = {config, ...}: let
+{self, ...}: {
+  flake.nixosModules.canalave = {
+    config,
+    pkgs,
+    ...
+  }: let
     telemetryBackup = {
       name,
       paths,
     }: {
       inherit paths;
-      repository = "rclone:b2:aly-backups/sinnoh/canalave/${name}";
+      package = self.lib.resticWithoutRclone pkgs;
+      repository = self.lib.b2BackupRepository "sinnoh/canalave/${name}";
       extraBackupArgs = ["--cleanup-cache"];
       initialize = true;
       passwordFile = config.sops.secrets.restic-password.path;
-      rcloneConfigFile = config.sops.secrets.rclone-b2.path;
+      environmentFile = config.sops.templates.restic-b2-env.path;
       checkOpts = ["--with-cache" "--read-data-subset=1/30"];
       pruneOpts = ["--keep-daily 7" "--keep-weekly 4" "--keep-monthly 12"];
       timerConfig = {
