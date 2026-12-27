@@ -1,13 +1,18 @@
 {self, ...}: {
-  flake.nixosModules.k3sStorageBackup = {config, ...}: {
+  flake.nixosModules.k3sStorageBackup = {
+    config,
+    pkgs,
+    ...
+  }: {
     imports = [
       self.nixosModules.backupCredentials
       self.nixosModules.k3s
     ];
 
     services.restic.backups.k3s-local-path = {
+      package = self.lib.resticWithoutRclone pkgs;
       paths = ["/var/lib/rancher/k3s/storage"];
-      repository = "rclone:b2:aly-backups/sinnoh/${config.networking.hostName}/k3s-local-path";
+      repository = self.lib.b2BackupRepository "sinnoh/${config.networking.hostName}/k3s-local-path";
       extraBackupArgs = [
         "--cleanup-cache"
         # CloudNativePG volumes are backed up by Barman.
@@ -21,7 +26,7 @@
         "--keep-weekly 4"
         "--keep-monthly 12"
       ];
-      rcloneConfigFile = config.sops.secrets.rclone-b2.path;
+      environmentFile = config.sops.templates.restic-b2-env.path;
       timerConfig = {
         OnCalendar = "daily";
         Persistent = true;

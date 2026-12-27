@@ -2,11 +2,9 @@
   flake.nixosModules.aly = {
     config,
     lib,
-    pkgs,
     ...
   }: {
     imports = [
-      self.nixosModules.fish
       self.nixosModules.sops
     ];
 
@@ -27,7 +25,6 @@
         hashedPasswordFile = config.sops.secrets.aly-password.path;
         home = "/home/aly";
         isNormalUser = true;
-        shell = pkgs.fish;
         uid = 1000;
       };
     };

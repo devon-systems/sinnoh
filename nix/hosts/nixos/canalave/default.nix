@@ -21,7 +21,6 @@
       alloy
       auditLogs
       observabilityCanary
-      fish
       aly
       shellTools
       backupCredentials
@@ -31,20 +30,18 @@
       authorizedKeys
       httpIngress
       locale
+      minimal
       nixpkgs
-      direnv
       htop
-      nh
       nix
       sudo
       audit
-      fail2ban
       fstrim
-      fwupd
       journald
       networkmanager
       resolved
       sshd
+      sshguard
       swap
       systemd
       oomd
