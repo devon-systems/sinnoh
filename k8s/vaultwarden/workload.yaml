@@ -49,6 +49,8 @@ spec:
           env:
             - name: DOMAIN
               value: https://vault.cute.haus
+            - name: EXPERIMENTAL_CLIENT_FEATURE_FLAGS
+              value: innovation-sprint-shared-unlock-part-2
             - name: ROCKET_ADDRESS
               value: 0.0.0.0
             - name: ROCKET_PORT
