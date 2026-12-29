@@ -39,7 +39,7 @@ spec:
             capabilities:
               drop:
                 - NET_RAW
-          image: ghcr.io/alyraffauf/atbbs:latest@sha256:f49611f9146f9b4f5f18bf4cc1e7e7e54a154cac910a03d49a5ea4c96f13d5b1
+          image: ghcr.io/alyraffauf/atbbs:latest@sha256:468c685b39a5e1b401f0ea568fcc1084a1375b66ed2579e9e978b37167a0b0b8
           env:
             - name: PUBLIC_URL
               value: https://atbbs.aly.town
