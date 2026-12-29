@@ -31,7 +31,7 @@ spec:
             capabilities:
               drop:
                 - ALL
-          image: ghcr.io/alyraffauf/slingshot:latest@sha256:ff8fa414edb73aed0cefb908deb52e7701a8a54a8e1e6cc2358c90055673570a
+          image: ghcr.io/alyraffauf/slingshot:latest@sha256:7e7178677726e567b34e052618eb138fbac354c71388159308479fdebcb7e32b
           env:
             - name: SLINGSHOT_COLLECT_METRICS
               value: "true"
