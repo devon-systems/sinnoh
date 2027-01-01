@@ -27,7 +27,7 @@ _: {
         };
 
         limits_config = {
-          retention_period = "30d";
+          retention_period = "14d";
           # Exact top-path queries aggregate more than the default 500 paths.
           max_query_series = 10000;
           ingestion_rate_mb = 2;

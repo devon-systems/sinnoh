@@ -7,6 +7,11 @@ _: {
       extraFlags = [
         "--node-ip=10.254.0.3"
       ];
+
+      extraKubeletConfig = {
+        imageGCHighThresholdPercent = 65;
+        imageGCLowThresholdPercent = 50;
+      };
     };
   };
 }

@@ -31,6 +31,50 @@ tests:
         exp_samples:
           - labels: '{instance="canalave"}'
             value: 1
+  - name: Disk space alerts warn before kubelet eviction and detect DiskPressure
+    interval: 30s
+    input_series:
+      - series: node_filesystem_avail_bytes{job="node",instance="canalave",mountpoint="/",fstype="ext4"}
+        values: 22+0x40
+      - series: node_filesystem_size_bytes{job="node",instance="canalave",mountpoint="/",fstype="ext4"}
+        values: 100+0x40
+      - series: node_filesystem_readonly{job="node",instance="canalave",mountpoint="/",fstype="ext4"}
+        values: 0+0x40
+      - series: node_filesystem_avail_bytes{job="node",instance="sunnyshore",mountpoint="/",fstype="ext4"}
+        values: 16+0x40
+      - series: node_filesystem_size_bytes{job="node",instance="sunnyshore",mountpoint="/",fstype="ext4"}
+        values: 100+0x40
+      - series: node_filesystem_readonly{job="node",instance="sunnyshore",mountpoint="/",fstype="ext4"}
+        values: 0+0x40
+      - series: kube_node_status_condition{job="kube-state-metrics",node="canalave",condition="DiskPressure",status="true"}
+        values: 0 1+0x40
+    promql_expr_test:
+      - expr: sum by (instance) (ALERTS{alertname="NodeDiskSpaceLow",alertstate="firing"})
+        eval_time: 14m30s
+        exp_samples: []
+      - expr: sum by (instance) (ALERTS{alertname="NodeDiskSpaceLow",alertstate="firing"})
+        eval_time: 15m
+        exp_samples:
+          - labels: '{instance="canalave"}'
+            value: 1
+          - labels: '{instance="sunnyshore"}'
+            value: 1
+      - expr: sum by (instance) (ALERTS{alertname="NodeDiskSpaceCritical",alertstate="firing"})
+        eval_time: 4m30s
+        exp_samples: []
+      - expr: sum by (instance) (ALERTS{alertname="NodeDiskSpaceCritical",alertstate="firing"})
+        eval_time: 5m
+        exp_samples:
+          - labels: '{instance="sunnyshore"}'
+            value: 1
+      - expr: sum by (node) (ALERTS{alertname="NodeDiskPressure",alertstate="firing"})
+        eval_time: 1m
+        exp_samples: []
+      - expr: sum by (node) (ALERTS{alertname="NodeDiskPressure",alertstate="firing"})
+        eval_time: 1m30s
+        exp_samples:
+          - labels: '{node="canalave"}'
+            value: 1
   - name: Deployment availability ignores scale-to-zero and distinguishes partial replicas
     interval: 1m
     input_series:
